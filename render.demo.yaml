@@ -15,3 +15,11 @@ services:
         generateValue: true
       - key: STAFF_PASSWORD
         generateValue: true
+      - key: SARVAM_LLM_MODEL
+        value: sarvam-105b
+      - key: SARVAM_STT_MODEL
+        value: saaras:v4
+      - key: SARVAM_TTS_MODEL
+        value: bulbul:v3
+      - key: SARVAM_TTS_SPEAKER
+        value: shubh
