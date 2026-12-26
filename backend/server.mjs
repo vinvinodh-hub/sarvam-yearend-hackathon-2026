@@ -7,10 +7,11 @@ import {Store,DomainError} from './domain.mjs';
 import * as ai from './sarvam.mjs';
 const root=fileURLToPath(new URL('../frontend/',import.meta.url));
 const production=process.env.APP_ENV==='production';
+const appOrigin=process.env.APP_ORIGIN||process.env.RENDER_EXTERNAL_URL;
 const directory=resolve(process.env.DATA_DIR||'data');
 mkdirSync(directory,{recursive:true,mode:0o700});mkdirSync(resolve(directory,'invoices'),{recursive:true,mode:0o700});
 const store=new Store(resolve(directory,'shop.db'));
-if(production&&(!process.env.OWNER_PASSWORD||!process.env.STAFF_PASSWORD||Math.min(process.env.OWNER_PASSWORD.length,process.env.STAFF_PASSWORD.length)<12||!process.env.APP_ORIGIN?.startsWith('https://')))throw new Error('Production requires unique strong passwords and HTTPS APP_ORIGIN.');
+if(production&&(!process.env.OWNER_PASSWORD||!process.env.STAFF_PASSWORD||Math.min(process.env.OWNER_PASSWORD.length,process.env.STAFF_PASSWORD.length)<12||!appOrigin?.startsWith('https://')))throw new Error('Production requires unique strong passwords and an HTTPS app origin.');
 store.user('owner','owner',process.env.OWNER_PASSWORD||'pilot-owner-demo');store.user('staff','staff',process.env.STAFF_PASSWORD||'pilot-staff-demo');
 const port=Number(process.env.PORT||8080), host=process.env.HOST||'127.0.0.1';
 const errors=(status,message)=>{throw new DomainError(status,message)};
@@ -28,7 +29,7 @@ export async function handler(req,res){
  if(!p.startsWith('/api/')){
  if(m!=='GET'&&m!=='HEAD')errors(405,'Method not allowed.');const path=resolve(root,p==='/'?'index.html':'.'+p);if(!path.startsWith(root)||!existsSync(path)||!fileTypes[extname(path)])errors(404,'Not found.');res.writeHead(200,{'Content-Type':fileTypes[extname(path)],'Cache-Control':'no-cache'});return res.end(m==='HEAD'?undefined:readFileSync(path));
  }
- if(!['GET','HEAD'].includes(m)&&req.headers.origin){const allowed=production?[process.env.APP_ORIGIN]:[process.env.APP_ORIGIN,'http://localhost:'+port,'http://127.0.0.1:'+port];if(!allowed.includes(req.headers.origin))errors(403,'Origin denied.');}
+ if(!['GET','HEAD'].includes(m)&&req.headers.origin){const allowed=production?[appOrigin]:[appOrigin,'http://localhost:'+port,'http://127.0.0.1:'+port];if(!allowed.includes(req.headers.origin))errors(403,'Origin denied.');}
  const route=p.replace(/^\/api\/v1/,'');const reply=data=>respond(res,200,data);
  if(route==='/health'&&m==='GET')return reply({status:'ok',aiConfigured:!!process.env.SARVAM_API_KEY,mode:production?'production':'demo'});
  if(route==='/auth/login'&&m==='POST'){limit('login:'+req.socket.remoteAddress,8);const b=await json(req),s=store.login(b.username,b.password);res.setHeader('Set-Cookie','pilot_session='+s.token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800'+(production?'; Secure':''));return reply({username:s.username,role:s.role})}
