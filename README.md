@@ -69,7 +69,7 @@ A Dockerfile and Compose file are included as a reproducible **local** container
 - Complete audit/security review, upload retention/deletion, malware screening, durable rate limiting, backups/restore, CSRF/security testing and deployment monitoring.
 - Confirm real business data with the owner before any pilot. No public deployment has been made.
 
-See docs/implementation-plan.md and docs/test-results.md.
+Phase 2 verification inventory and remaining work are tracked in [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) and [ROADMAP.md](ROADMAP.md). Verified checks and limitations are tracked in docs/test-results.md. Phase 3 has not started and awaits user approval.
 
 ## Codex continuation checkpoint
 This folder is the active local Codex project. After setting your Sarvam key in .env, run:
