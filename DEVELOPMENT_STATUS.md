@@ -1,43 +1,56 @@
-# Development Status — Phase 2
+# Development Status — Phase 3
 
 **Project:** Shop Pilot AI by ZVERZE SOLUTIONS
 **Verification date:** 26 Dec 2026
-**Repository:** `main` at `4a97480` (`Initial Shop Pilot AI MVP`)
+**Local branch:** `main` at `6ccddfe` before the current uncommitted Phase 3 edits
 
-## Verified environment
+## Environment and availability
 
-- Node.js `v22.16.0`, npm `10.9.2`; meets the declared Node `>=22.13` requirement.
-- No third-party npm dependencies or `node_modules` are required. No package lockfile is present.
-- `npm run check`: passed (all listed JavaScript files parse).
-- `npm test`: passed, 13 tests, 0 failures. Tests use in-memory/transient databases and mocked Sarvam HTTP calls.
-- Existing `data/shop.db`: read-only SQLite `integrity_check` returned `ok`; `foreign_key_check` returned 0 violations. No row contents were read or reported.
-- Git `main` and `origin/main` both point to `4a97480`; ahead/behind is `0/0`. Remote is `https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026.git`. Git status has an untracked `.vscode/` directory; its contents were not inspected. No fetch/push was performed, so remote synchronization beyond the locally cached tracking ref is unverified.
-- `.env` exists but is private. Only the presence of `SARVAM_API_KEY` was checked; it is not configured. No secret values were read or printed.
+- Node.js `v22.16.0`, npm `10.9.2`; no third-party npm dependencies or lockfile.
+- `npm run check` passes. `npm test` passes all 14 tests (0 failed).
+- The persistent `data/shop.db` was not used for test writes. Browser workflows ran on a separate temporary SQLite instance at port 9595; automated workflow tests also use a temporary database.
+- The user's app at `http://127.0.0.1:9594/` renders its sign-in screen in the in-app browser. Health and frontend asset HTTP checks had previously returned 200. The test instance at port 9595 was launched with `SARVAM_API_KEY` unset and displays Manual mode.
+- `SARVAM_API_KEY` presence in `.env` was checked without reading or printing its value. No live or billable provider requests were made.
+- GitHub remote is configured. The previously documented push authentication failure remains unresolved; no push was attempted during Phase 3.
 
-## Implemented
+## Implemented functionality observed and exercised
 
-- Node HTTP server, browser JavaScript/CSS UI, SQLite persistence and seeded synthetic electrical catalogue (32 seeded products).
-- Owner/staff login and role checks, sessions, same-origin checks, login/AI/upload rate limits and baseline security headers.
-- Product search and owner catalogue creation; inventory listing, movement history, owner stock-count adjustment with stale-count detection.
-- Sale draft, database price snapshots and revalidation, owner-bound confirmation, idempotency, atomic stock decrement, immutable movement rows and receipt listing/printing.
-- Purchase order draft, owner approval/mark-ordered, outstanding-aware reorder suggestions, partial and final physical receiving with duplicate invoice identity protection.
-- Sarvam REST adapters for 105B intent, Saaras transcription, Bulbul speech and Document AI asynchronous extraction/status. AI output is a reviewable draft and does not directly commit stock.
-- Tamil/English command handling, browser speech capture, invoice upload and manual PO/SKU reconciliation UI.
+- Node HTTP API, browser JavaScript/CSS, SQLite persistence and seeded synthetic electrical catalogue.
+- Owner/staff authentication, role-sensitive UI, sale review and confirmation, catalogue search/create, inventory/history/adjustment, low-stock reorder suggestions, purchase-order lifecycle, receiving, invoice review and receipt rendering.
+- Browser checks exercised English/Tamil toggle, desktop/tablet/mobile layout, keyboard focus and activation, and manual-mode microphone error behavior.
+- Tamil localization covers selected navigation/dashboard copy; operational UI remains partly English.
 
-## Partially implemented or not yet verified
+## Phase 3 browser and API workflow verification
 
-- Tamil localization covers selected navigation/dashboard strings; many operational labels remain English.
-- Provider request contracts have mock coverage only. `npm run smoke:ai` exited with its documented missing-key message; live Sarvam connectivity, model availability, latency and accuracy are unverified. Authorized synthetic audio and invoice inputs were not provided.
-- `npm start` is running on `127.0.0.1:8080`. Localhost probes returned HTTP 200 for `/api/v1/health`, `/`, `/app.js` and `/styles.css`; health reports demo mode and AI unconfigured. This confirms server and asset responses, not visual rendering or workflow correctness. The process is available for manual testing.
-- GitHub remote URL and locally cached tracking state are configured; no network fetch/push verification was done.
+The browser workflow used an isolated temporary shop database at `127.0.0.1:9595`; the persistent `data/shop.db` was left untouched. The documented synthetic scenario passed through the real UI:
 
-## Known scope and production gaps
+- Owner and staff signed in. Staff inventory UI omitted owner-only add-product and stock-adjustment controls.
+- Created a synthetic catalogue item; searched products; reviewed and confirmed a two-product UPI bill (2 bulbs + 5 m wire = ₹330).
+- Receipt `SP-C6C1242A` displayed the expected products and amounts. Stock became 6 bulbs and 95 m wire.
+- Inventory history and a fractional stock adjustment were visible and confirmed; low-stock reorder suggestion appeared.
+- Created a 20-bulb Bright Electricals PO, approved it and marked it ordered. Receiving 5 bulbs left 15 outstanding and raised stock to 11.
+- Duplicate invoice number was rejected without a second stock change. Receiving the final 15 closed the PO; stock became 26.
+- Synthetic invoice PDFs uploaded into manual review without a Sarvam request. The saved-invoice selector was tested after a fix and now clears the invoice and invoice number when its placeholder is selected.
+- Responsive checks at desktop, tablet and mobile sizes showed no document-level horizontal overflow; mobile tables used their own horizontal scroll container. Keyboard activation and visible focus styling passed.
+- Microphone button showed the manual-mode fallback. No microphone permission prompt was exercised because AI was unconfigured in the isolated test instance.
+- Receipt screen and Print / PDF control were rendered. Clicking the print control opened a native print flow that blocked CUA page automation; successful print output is not claimed.
 
-- Local-development MVP only: SQLite, Node built-in runtime APIs and browser JavaScript. React/TypeScript, FastAPI, PostgreSQL migrations/locking and multi-shop isolation remain planned.
-- No returns/reversals, catalogue editing, supplier master, tax invoice/GST workflow, payment processing, messaging or offline sync.
-- Production security/operations still need managed authentication/secrets, CSRF and security review, durable rate limiting, upload malware screening/retention controls, backups/restore, monitoring, HTTPS deployment and actual browser verification.
-- Existing architecture and business behavior were preserved; no application code changes were made during Phase 2.
+Existing automated HTTP/domain tests additionally cover staff authorization denials, fractional quantity precision, stale-price conflicts, idempotency, rollback, duplicate invoice protection, PO status transitions and stock ledger integrity.
 
-## Phase 2 outcome
+## Defect fixed
 
-Automated checks, local database integrity and basic HTTP availability pass. Browser workflow verification, live Sarvam connectivity and current remote synchronization cannot be confirmed. The server is running for manual testing; configure the account-provided Sarvam key only in `.env` before running the live smoke test. Phase 3 has not started.
+Selecting “Choose saved invoice” previously left the previously selected invoice in state. Updated the frontend change handler to clear invoice state and the supplier invoice number when the placeholder is selected. The behavior was reproduced and rechecked in the browser.
+
+## Automated results
+
+- `npm run check`: passed.
+- `npm test`: 14 passed, 0 failed, 0 skipped. Node reports its expected experimental SQLite warning.
+- The synthetic workflow confirms draft-before-confirmation, database-controlled pricing, atomic inventory movement, idempotency, authorization and stale-price validation.
+
+## Remaining limitations and Phase 4 readiness
+
+- Native print preview completion is unverified. Microphone OS permission/capture is unverified in manual mode.
+- Live Sarvam verification has not started. `.env` key presence alone is not evidence of provider connectivity. The earlier request for approval before billable live calls remains in force; authorized synthetic audio/invoice samples are required for modality checks.
+- React/TypeScript, FastAPI, PostgreSQL migration, multi-shop tenancy, managed authentication, and production security/operations remain future work.
+
+Phase 3 browser and automated workflows are substantially verified; print completion and microphone permission remain limited checks. Phase 4 has not started and awaits approval.

@@ -6,9 +6,9 @@ Node.js v22.16.0, npm 10.9.2; npm test: 13 passed, 0 failed; npm run check passe
 - Provider contract (1): mock fetch verifies Saaras multipart, Sarvam 105B structured result, Doc AI multipart + job polling, Bulbul JSON request. AI only creates a draft; stock unchanged until explicit confirmation.
 ## Phase 2 verification — 26 Dec 2026
 - Existing `data/shop.db` was opened read-only: SQLite integrity check `ok`; zero foreign key violations. No database rows were read or exposed.
-- Git `main` and local `origin/main` tracking ref are at `4a97480`; ahead/behind `0/0`. Remote URL is configured. No fetch/push was run; current remote synchronization is unverified. `.vscode/` is untracked.
+- GitHub remote is configured. Local Phase 2 commit `6ccddfe` is not verified on the remote: push was attempted but HTTPS authentication was unavailable. `.vscode/` is untracked and excluded.
 - `.env` exists; only `SARVAM_API_KEY` presence was checked and it is absent. `npm run smoke:ai` exited with the documented missing-key message; no live request was made.
-- `npm start` is running; localhost probes returned HTTP 200 for `/api/v1/health`, `/`, `/app.js` and `/styles.css`. Health reported demo mode with AI unconfigured. Browser visual rendering, screen workflows, microphone and responsive behavior remain unverified.
+- At the Phase 2 checkpoint, a server was observed on `127.0.0.1:8080`; localhost HTTP probes returned 200 for the health endpoint and frontend assets. Health reported demo mode with AI unconfigured. These historical probes were HTTP checks, not browser verification.
 - See `DEVELOPMENT_STATUS.md` and `ROADMAP.md` for the full verified feature inventory and remaining gates.
 
 ## Not validated
@@ -17,3 +17,15 @@ Node.js v22.16.0, npm 10.9.2; npm test: 13 passed, 0 failed; npm run check passe
 - Wireframe text read; pixel rendering failed; UI design uses text layout and guide.
 ## Next verification
 Use personal Mac terminal to start app. Follow README demo, verify the ₹330 bill then PO receiving. Set key locally, record actual provider success/error/latency, test 30 Tamil/English utterances and 8 synthetic supplier invoices. Then deploy over HTTPS with PostgreSQL, secrets and backups; repeat concurrency and browser tests.
+
+## Phase 3 verification — 26 Dec 2026
+- `npm run check`: passed. `npm test`: 14 passed, 0 failed, including `tests/workflow.test.mjs` against a temporary isolated SQLite database.
+- The workflow test verifies owner/staff auth boundaries, product search/create, a fractional sale, the ₹330 two-product sale, pending-draft stock safety, receipt retrieval/idempotency, stale-price rejection, 20-bulb PO approval/ordering, low-stock suggestion, synthetic PDF manual-review fallback, 5-bulb partial receipt (stock 11, outstanding 15), duplicate invoice rejection, final 15-bulb receipt and stock ledger totals.
+- Persistent `data/shop.db` was not used or changed by the new workflow test.
+- Actual in-app browser interaction was available. Core workflows were tested against a distinct temporary SQLite instance at `127.0.0.1:9595`; the user's app at `127.0.0.1:9594` rendered its sign-in page and was not used for test writes.
+- Browser checks passed for owner/staff login, role-sensitive inventory controls, dashboard/navigation, Tamil/English toggle, product search/catalogue creation, confirmed ₹330 sale, receipt rendering, inventory/history/adjustment, low-stock reorder, PO approval/order, partial/final receiving, synthetic invoice upload/manual reconciliation and duplicate-invoice protection.
+- Responsive checks at desktop, tablet and mobile showed no document-level horizontal overflow; keyboard focus/activation passed. The microphone control displayed its manual-mode fallback. OS microphone permission was not tested because the isolated app ran without AI configured.
+- Receipt Print / PDF control was visible and clicked, but native print flow blocked page automation; completed print output is unverified.
+- Fixed a reproducible frontend defect: selecting “Choose saved invoice” now clears the selected invoice and invoice number. The fix was rechecked in the browser.
+- `SARVAM_API_KEY` is present in `.env` (presence only checked); no live Sarvam request was made. The original Phase 3 process reported AI unconfigured; after restart on `9594`, health reports AI configured. See `PHASE_3_REPORT.md` for scenario-by-scenario status and remaining blockers.
+- The isolated browser test server was started on `9595` with `SARVAM_API_KEY` unset to guarantee mocked/manual workflows and avoid external calls. No live provider call was made. The persistent shop database was not changed.

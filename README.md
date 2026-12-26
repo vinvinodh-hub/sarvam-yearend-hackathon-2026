@@ -12,7 +12,7 @@ cp .env.example .env
 npm start
 ```
 
-Navigate to http://localhost:8080. Default development logins:
+Navigate to `http://localhost:<PORT>`, using the `PORT` value from `.env` (8080 by default). Default development logins:
 - Owner: `owner` / `pilot-owner-demo`
 - Staff: `staff` / `pilot-staff-demo`
 
@@ -55,7 +55,7 @@ Responsive browser UI → authenticated HTTP API → intent router / bounded Sar
 npm run check
 npm test
 ```
-All automated tests use transient test databases. Provider tests mock HTTP deliberately; they do not demonstrate live Sarvam usage.
+All automated tests use transient test databases, including an isolated HTTP-handler workflow for the ₹330 sale and purchase/receiving scenario. Provider tests mock HTTP deliberately; they do not demonstrate live Sarvam usage. Phase 3 browser workflows were run on a separate temporary SQLite instance at port 9595; the persistent `data/shop.db` was not modified. See [PHASE_3_REPORT.md](PHASE_3_REPORT.md) for verified scenarios and limits.
 
 ## Container and deployment
 A Dockerfile and Compose file are included as a reproducible **local** container option (not executed in this environment). With Docker installed and .env configured: `docker compose up --build`. The compose file binds to localhost, with a persistent data volume. The production environment flag refuses startup without strong passwords and an HTTPS APP_ORIGIN; TLS must be terminated by an HTTPS reverse proxy. Do not expose this MVP publicly until the production checklist below is completed.
@@ -65,11 +65,11 @@ A Dockerfile and Compose file are included as a reproducible **local** container
 - Complete Tamil UI localization (primary navigation and dashboard labels translated; many operational labels still English). Validate Tamil, English and code-mixed STT on real scripted utterances.
 - Live API smoke testing, actual provider quotas, structured result/annotation review, retry policy and provider metrics. Test extraction with actual synthetic invoices. UI supports manual SKU reconciliation against the PO; automatic discrepancies, unplanned receiving and controlled split-invoice review are future work.
 - Catalogue create is implemented; editing prices and units, supplier master data, cancellation/return/reversal workflows and GST compliance require more work. Receipt is not a tax invoice. Credit/payments/WhatsApp integration and offline sync intentionally excluded.
-- Run browser E2E, accessibility, mobile and performance checks; server binding was denied by the execution sandbox, so actual browser rendering and microphone use could not be verified.
+- Phase 3 verified core browser workflows, keyboard interaction and desktop/tablet/mobile layouts on an isolated synthetic database. Receipt print completion and microphone permission remain unverified. The user's current app was observed rendering its sign-in screen on localhost port 9594; use the `PORT` value from `.env` for the active server.
 - Complete audit/security review, upload retention/deletion, malware screening, durable rate limiting, backups/restore, CSRF/security testing and deployment monitoring.
 - Confirm real business data with the owner before any pilot. No public deployment has been made.
 
-Phase 2 verification inventory and remaining work are tracked in [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) and [ROADMAP.md](ROADMAP.md). Verified checks and limitations are tracked in docs/test-results.md. Phase 3 has not started and awaits user approval.
+Phase 3 verification inventory and remaining work are tracked in [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), [ROADMAP.md](ROADMAP.md), [docs/test-results.md](docs/test-results.md) and [PHASE_3_REPORT.md](PHASE_3_REPORT.md). Phase 4 live Sarvam verification has not started and requires approval before billable requests.
 
 ## Codex continuation checkpoint
 This folder is the active local Codex project. After setting your Sarvam key in .env, run:

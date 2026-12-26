@@ -1,10 +1,10 @@
 # Shop Pilot AI Roadmap
 
-This roadmap preserves the current local MVP while moving through the original implementation plan and the project instructions. Phase 3 is pending user approval.
+This roadmap preserves the current local MVP while moving through the original implementation plan and the project instructions.
 
 ## Phase 2 — Environment Verification and Stabilization
 
-**Status:** Automated checks and database integrity verified; runtime/browser, live provider and remote synchronization checks remain open.
+**Status:** Verified and conditionally accepted. Server and asset HTTP checks passed; this was not browser verification.
 
 Acceptance criteria:
 
@@ -16,19 +16,24 @@ Acceptance criteria:
 - [ ] All screens and documented billing/procurement/receiving flows are exercised in a browser.
 - [ ] Account-provided Sarvam key enables live Tamil/English intent and speech smoke tests; authorized synthetic audio/invoice enable Saaras and Document AI checks.
 
-## Phase 3 — Browser workflow verification and bug fixes (requires user approval)
+## Phase 3 — Browser workflow verification and bug fixes
+
+**Status:** Core browser workflows and automated tests verified using an isolated synthetic database. Print completion and microphone permission remain unverified.
 
 Tasks:
 
-- Verify sign-in, dashboard, Tamil/English toggle, billing, receipt, inventory/history/adjustment, PO lifecycle, partial receipt and invoice review in a real browser.
-- Record failures with reproducible steps and fix regressions while preserving confirmation, authorization, price and stock invariants.
-- Verify mobile layout, keyboard use, accessibility basics, microphone flow and print/PDF receipt.
+- [x] Verify API authentication and role boundaries, catalogue search/create, sale confirmation, receipt retrieval, stock movement, stale price conflict, PO lifecycle, partial/final receipt and duplicate invoice rejection against an isolated synthetic database.
+- [x] Verify the documented ₹330 sale and resulting 6 bulbs/95 m stock; after 5-bulb receiving, verify 11 on hand and 15 outstanding.
+- [x] Verify owner/staff sign-in, dashboard/navigation, Tamil/English toggle, billing, receipt rendering, inventory/history/adjustment, reorder suggestions, PO lifecycle, partial/final receipt and invoice review in a real browser.
+- [x] Verify desktop, tablet and mobile layouts, keyboard use and manual-mode microphone fallback. Native print preview blocked automation; microphone permission was not requested in manual mode.
+- [x] Fix saved-invoice selector defect: choosing its placeholder now clears selected invoice state and invoice number.
+- [x] Run all existing automated tests plus the isolated synthetic workflow test (14 passed).
 
 Acceptance criteria:
 
-- Each documented workflow completes against synthetic data, with expected stock and ledger changes.
-- Owner/staff boundaries, stale price/count conflicts, duplicate retries and partial receiving behave as specified.
-- Browser and mobile verification results are recorded in `docs/test-results.md`.
+- API workflow checks complete against synthetic data with expected stock, PO and ledger results.
+- Browser acceptance is substantially complete on an isolated test database; print completion and microphone permission remain limitations.
+- Browser and API verification results are recorded in `docs/test-results.md` and `PHASE_3_REPORT.md`.
 
 ## Phase 4 — Live Sarvam verification
 
