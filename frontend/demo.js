@@ -4,7 +4,7 @@ const amount = (quantity, price) => Math.round(quantity * price / 1000);
 
 export function createDemoApi() {
   const products = [
-    { sku: 'LED-9W-A', name: '9W LED bulb', category: 'Lighting', unit: 'piece', price: 12000, stock: 6000, threshold: 10000, target: 40000, supplier: 'Bright Electricals', aliases: '9w led bulb|led bulb 9w|9 watts bulb', cost: 9000 },
+    { sku: 'LED-9W-A', name: '9W LED bulb', category: 'Lighting', unit: 'piece', price: 12000, stock: 6000, threshold: 10000, target: 40000, supplier: 'Bright Electricals', aliases: '9w led bulb|led bulb 9w|led bulb|9 watts bulb', cost: 9000 },
     { sku: 'WIRE-1.5-A', name: '1.5 sq.mm copper wire', category: 'Wires', unit: 'metre', price: 1800, stock: 95000, threshold: 20000, target: 150000, supplier: 'Metro Cable Traders', aliases: '1.5 wire|1.5 sq.mm wire', cost: 1350 },
     { sku: 'SW-6A', name: '6A modular switch', category: 'Switches', unit: 'piece', price: 5500, stock: 6000, threshold: 10000, target: 40000, supplier: 'Sri Sakthi Supplies', aliases: 'switch|6a switch', cost: 4125 },
     { sku: 'WIRE-2.5-A', name: '2.5 sq.mm copper wire', category: 'Wires', unit: 'metre', price: 2900, stock: 75000, threshold: 20000, target: 120000, supplier: 'Metro Cable Traders', aliases: '2.5 wire|2.5 sq.mm wire', cost: 2175 },
@@ -166,11 +166,26 @@ export function createDemoApi() {
       const text = String(body?.text || '').toLowerCase();
       if (/low|reorder|குறை/.test(text)) return { intent: 'list_low_stock', message: 'Simulated reorder suggestions use the synthetic catalogue.' };
       if (/today|sales|விற்பனை/.test(text)) return { intent: 'daily_summary', data: daily() };
-      const matched = products.find(p => `${p.sku} ${p.name} ${p.aliases}`.toLowerCase().split('|').some(part => part.trim() && text.includes(part.trim())));
-      if (/stock|inventory|சரக்கு/.test(text) && !matched) return { intent: 'query_stock', data: products.filter(p => p.stock < p.threshold) };
-      if (matched) {
-        const quantity = Number(text.match(/\d+(?:\.\d+)?/)?.[0] || 1);
-        return { intent: 'prepare_sale', items: [{ sku: matched.sku, quantity }], payment: /upi/.test(text) ? 'upi' : 'cash', message: 'Simulated cart prepared. Review the item and quantity.' };
+      const segments = text.split(/[,;\n]/).map(part => part.trim()).filter(Boolean);
+      const matched = segments.map(segment => {
+        for (const p of products) {
+          const term = [p.sku, p.name, ...p.aliases.split('|')].map(value => value.toLowerCase().trim()).find(value => value && segment.includes(value));
+          if (term) {
+            const position = segment.indexOf(term);
+            const leadingNumber = segment.match(/^\s*(\d+(?:\.\d+)?)/)?.[1];
+            return { p, quantity: position > 0 && leadingNumber ? Number(leadingNumber) : 1 };
+          }
+        }
+        return null;
+      }).filter(Boolean);
+      if (/stock|inventory|சரக்கு/.test(text)) {
+        const listed = matched.length ? matched.map(item => item.p) : products.filter(p => p.stock < p.threshold);
+        return { intent: 'query_stock', data: listed };
+      }
+      if (matched.length) {
+        const items = new Map();
+        for (const item of matched) items.set(item.p.sku, Number(items.get(item.p.sku) || 0) + item.quantity);
+        return { intent: 'prepare_sale', items: [...items].map(([sku, quantity]) => ({ sku, quantity })), payment: /upi/.test(text) ? 'upi' : 'cash', message: 'Simulated cart prepared. Review the items, quantities, and payment.' };
       }
       return { intent: 'unsupported', message: 'Demo helper: type a product name and quantity, or ask about stock or today’s sales.' };
     }
