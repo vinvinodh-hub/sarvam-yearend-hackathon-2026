@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: shop-pilot-ai-fullstack-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: OWNER_PASSWORD
+        generateValue: true
+      - key: STAFF_PASSWORD
+        generateValue: true
