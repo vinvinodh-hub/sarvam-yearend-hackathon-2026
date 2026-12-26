@@ -1,24 +1,21 @@
 services:
   - type: web
     name: shop-pilot-ai
-    runtime: docker
-    region: singapore
-    plan: 0.5c-512mb
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
-    healthCheckPath: /health
-    envVars:
-      - key: APP_ENV
-        value: production
-      - key: HOST
-        value: 0.0.0.0
-      - key: DATA_DIR
-        value: /app/data
-      - key: OWNER_PASSWORD
-        sync: false
-      - key: STAFF_PASSWORD
-        sync: false
-    disk:
-      name: shop-pilot-data
-      mountPath: /app/data
-      sizeGB: 1
+    runtime: static
+    staticPublishPath: ./frontend
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Permissions-Policy
+        value: microphone=(self)
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob: data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"

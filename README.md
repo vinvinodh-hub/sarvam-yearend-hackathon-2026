@@ -60,6 +60,8 @@ All automated tests use transient test databases, including an isolated HTTP-han
 ## Container and deployment
 A Dockerfile and Compose file are included as a reproducible **local** container option (not executed in this environment). With Docker installed and .env configured: `docker compose up --build`. The compose file binds to localhost, with a persistent data volume. The production environment flag refuses startup without strong passwords and an HTTPS app origin. On Render it uses the platform-provided `RENDER_EXTERNAL_URL`; on other hosts set `APP_ORIGIN`. TLS must be terminated by an HTTPS reverse proxy. Do not expose this MVP publicly until the production checklist below is completed.
 
+The current Render Blueprint deploys only `frontend/` as a static site. Until the backend is deployed, it shows a frontend preview notice; sign-in, shop data, billing, AI, and invoice uploads are unavailable. No database, persistent disk, or secrets are part of this frontend-only deployment.
+
 ## Production and remaining work
 - Migrate to PostgreSQL with migrations, tenant scopes, constraints and transactional locking; managed auth and deployment secret management. The recommended React/TypeScript/FastAPI stack was unavailable in the sandbox (blocked registry network), so this initial tested slice uses Node built-ins and browser JS. SQLite is an experimental Node runtime API.
 - Complete Tamil UI localization (primary navigation and dashboard labels translated; many operational labels still English). Validate Tamil, English and code-mixed STT on real scripted utterances.
