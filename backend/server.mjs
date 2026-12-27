@@ -6,8 +6,13 @@ import { randomUUID, createHash } from "node:crypto";
 import { Store, DomainError } from "./domain.mjs";
 import * as ai from "./sarvam.mjs";
 const root = fileURLToPath(new URL("../frontend/", import.meta.url));
-const production = process.env.APP_ENV === "production";
-const appOrigin = process.env.APP_ORIGIN || process.env.RENDER_EXTERNAL_URL;
+const production =
+  process.env.APP_ENV === "production" ||
+  process.env.NODE_ENV === "production" ||
+  process.env.RENDER === "true";
+const appOrigin = (
+  process.env.APP_ORIGIN || process.env.RENDER_EXTERNAL_URL
+)?.replace(/\/$/, "");
 export const store = new Store();
 if (
   production &&
@@ -18,21 +23,32 @@ if (
       process.env.OWNER_PASSWORD.length,
       process.env.STAFF_PASSWORD.length,
     ) < 12 ||
-    !appOrigin?.startsWith("https://"))
+    !appOrigin?.startsWith("https://") ||
+    new URL(appOrigin).origin !== appOrigin)
 )
   throw new Error(
     "Production requires unique strong passwords and an HTTPS app origin.",
   );
-await store.user(
-  "owner",
-  "owner",
-  process.env.OWNER_PASSWORD || "pilot-owner-demo",
-);
-await store.user(
-  "staff",
-  "staff",
-  process.env.STAFF_PASSWORD || "pilot-staff-demo",
-);
+try {
+  await store.tx(async () => {
+    await store.run("SELECT pg_advisory_xact_lock(832472)");
+    await store.user(
+      "owner",
+      "owner",
+      process.env.OWNER_PASSWORD || "pilot-owner-demo",
+    );
+    await store.user(
+      "staff",
+      "staff",
+      process.env.STAFF_PASSWORD || "pilot-staff-demo",
+    );
+  });
+} catch {
+  await store.close();
+  throw Error(
+    "Database startup failed. Verify connectivity and apply migrations.",
+  );
+}
 const port = Number(process.env.PORT || 8080),
   host = process.env.HOST || "127.0.0.1";
 const errors = (status, message) => {

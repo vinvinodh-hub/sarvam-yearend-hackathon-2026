@@ -108,7 +108,12 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  if (!process.argv[2] || process.env.APP_ENV === "production")
+  if (
+    !process.argv[2] ||
+    process.env.APP_ENV === "production" ||
+    process.env.NODE_ENV === "production" ||
+    process.env.RENDER === "true"
+  )
     throw Error("Supply a synthetic staging snapshot");
   const db = new Database();
   try {

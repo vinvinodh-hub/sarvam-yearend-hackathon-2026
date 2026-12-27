@@ -2,5 +2,5 @@
 - [x] 6B Domain and routes
 - [x] 6C Import
 - [x] 6D PostgreSQL tests
-- [ ] 6E Deployment preparation
+- [x] 6E Deployment preparation
 - [ ] 6F Requires approval

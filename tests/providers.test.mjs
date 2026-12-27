@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { temporaryStore } from "../tests/temporary.mjs";
-import { Store } from "../backend/domain.mjs";
+
 import * as ai from "../backend/sarvam.mjs";
 test("Sarvam adapters construct real provider requests and enforce read/confirm separation (mock HTTP)", async () => {
   const previous = globalThis.fetch;

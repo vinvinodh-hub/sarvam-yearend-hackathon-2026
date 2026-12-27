@@ -1,11 +1,12 @@
 FROM node:22-bookworm-slim
 WORKDIR /app
-COPY --chown=node:node package.json ./
-COPY --chown=node:node backend ./backend
-COPY --chown=node:node frontend ./frontend
-RUN mkdir -p /app/data && chown node:node /app/data
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
+COPY backend ./backend
+COPY frontend ./frontend
+COPY migrations ./migrations
+COPY scripts ./scripts
 USER node
-ENV HOST=0.0.0.0 PORT=8080 DATA_DIR=/app/data
+ENV HOST=0.0.0.0 PORT=8080
 EXPOSE 8080
-VOLUME ["/app/data"]
 CMD ["node","backend/server.mjs"]

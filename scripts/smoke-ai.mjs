@@ -2,7 +2,7 @@ import { readFileSync, statSync } from "node:fs";
 import { basename, extname } from "node:path";
 import { randomUUID } from "node:crypto";
 import { temporaryStore } from "../tests/temporary.mjs";
-import { Store } from "../backend/domain.mjs";
+
 import {
   interpret,
   speak,
