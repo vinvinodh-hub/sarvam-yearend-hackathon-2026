@@ -1,3 +1,15 @@
+# Phase 7 checklist
+
+- [x] 7A Merge manual, typed AI and spoken AI cart additions
+- [x] 7B Add isolated browser regression coverage
+- [x] 7C Prepare live AI matrix without provider calls
+- [x] 7D Document open backup, security and monitoring work
+- [x] 7E Update status and reports
+- [ ] Live provider validation requires separate approval
+- [ ] Full invoice-inclusive recovery and managed retention verification
+
+## Historical Phase 6 checklist
+
 - [x] 6A Pool and versioned schema
 - [x] 6B Domain and routes
 - [x] 6C Import

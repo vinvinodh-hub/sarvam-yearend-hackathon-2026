@@ -1,3 +1,11 @@
+# Phase 7 current status
+
+The current work is on `feature/phase-7-pilot-readiness`, branched from `main` at `e2fb8a4`. Render reported the Singapore pilot live at `e2fb8a4` before this phase. Its product matching fix is deployed. Hosted AI configuration means a key is present; it does not verify each provider. Phase 7 has not been deployed. The free demo and static preview are retired from the active release path. The hosted synthetic checkout and redeployment persistence were verified in Phase 6. Full invoice-inclusive backup restoration and managed retention remain open. Live Saaras and Document AI remain open.
+
+See [Phase 7 report](../PHASE_7_REPORT.md) and [acceptance plan](phase-7-acceptance.md).
+
+## Historical checkpoints
+
 # Backup and restore
 
 Before cutover, assign an operator, agree recovery time and acceptable data loss, and verify Render backup retention for the chosen plan. Capture a pre-migration snapshot. Schedule encrypted off-service exports and restrict access because dumps include invoice bytes and credential verifiers.
@@ -27,3 +35,7 @@ The Render pre-deploy process ran a PostgreSQL 17 custom-format logical export a
 The restored copy had 32 products, 34 movements, one UPI sale of 33,000 paise and a matching saved response and receipt. All ledger balances matched. User and session counts were zero. The scratch cluster and temporary export were removed. This demonstrates the synthetic business-record restore path only. No durable export was retained. A managed point-in-time restore, invoice restoration, scheduled exports and retention verification remain separate operational tasks.
 
 See commit afe1595 for the temporary rehearsal tooling. Do not redeploy that image. Its time-limited pre-deploy command was removed in 1aadb2a.
+
+## Phase 7 operational gap
+
+The prior scratch drill excluded invoice bytes, credentials and sessions. An end-to-end recovery drill must include an authorized synthetic invoice and its `invoice_files` bytes, verify the SHA-256 digest, restore into an isolated target, check movement reconciliation and receipt totals, and confirm the service can read the restored document metadata. Do not restore active sessions. Confirm the Render plan's snapshot retention and a measurable recovery point and recovery time before treating managed recovery as accepted.
