@@ -13,13 +13,15 @@
     "smoke:ai": "node --env-file-if-exists=.env scripts/smoke-ai.mjs",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
     "db:seed": "node --env-file-if-exists=.env scripts/seed.mjs",
-    "db:import": "node --env-file-if-exists=.env scripts/import-sqlite.mjs"
+    "db:import": "node --env-file-if-exists=.env scripts/import-sqlite.mjs",
+    "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
     "pg": "^8.23.1"
   },
   "devDependencies": {
     "embedded-postgres": ">=17.0.0-beta.0 <18.0.0-0",
+    "playwright-core": "^1.66.1",
     "prettier": "^3.10.3"
   }
 }
