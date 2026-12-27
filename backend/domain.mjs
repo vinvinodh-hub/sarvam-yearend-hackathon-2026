@@ -1,4 +1,5 @@
 import { Database, DomainError, safe } from "./database.mjs";
+import { productCandidates } from "./product-match.mjs";
 export { DomainError };
 import {
   randomUUID,
@@ -503,12 +504,7 @@ export class Store extends Database {
     );
   }
   async resolve(query) {
-    const q = norm(query);
-    if (!q) return [];
-    let matches = (await this.all("SELECT * FROM products")).filter((p) =>
-      [p.sku, p.name, ...p.aliases.split("|")].map(norm).includes(q),
-    );
-    return matches.length ? matches : await this.products(q);
+    return productCandidates(await this.all("SELECT * FROM products"), query);
   }
   async move(sku, delta, type, ref, actor, reason = "") {
     await this.run(

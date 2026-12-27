@@ -78,3 +78,7 @@ Selecting “Choose saved invoice” previously left the previously selected inv
 - React/TypeScript, FastAPI, PostgreSQL migration, multi-shop tenancy, managed authentication, and production security/operations remain future work.
 
 Phase 3 browser and automated workflows are substantially verified; print completion and microphone permission remain limited checks. Phase 4 has not started and awaits approval.
+
+## Matching correction · 27 December 2026
+
+Product resolution now normalizes common wattage spellings and preserves unmatched phrases and candidate options. The UI highlights unresolved text in red and requires payment selection before review. Verification used mocked provider responses and isolated PostgreSQL. The feature branch has not been deployed for this correction.

@@ -63,3 +63,7 @@ Run `npm run test:browser` with Chrome installed. Tests use temporary PostgreSQL
 ## Deployment
 
 The canonical [Blueprint](render.yaml) defines paid resources. [Singapore pilot](https://shop-pilot-ai-pg-fqjl.onrender.com) was deployed from feature/postgresql-migration at b3481cf. Automatic sync is disabled. The hosted catalogue was entered through the authenticated owner API. Use the generated Render credentials for hosted access. Read the [migration report](POSTGRESQL_MIGRATION_REPORT.md), [deployment checklist](docs/render-deployment-guide.md) and [restore procedure](docs/backup-restore.md) first. Three local live calls verified English draft creation and Tamil speech output. Tamil mixed-language intent returned clarification. The hosted service remains in manual mode.
+
+## Product clarification
+
+The assistant matches spoken or typed product descriptions against catalogue names, SKUs, categories and aliases. Unmatched phrases appear in red. Ambiguous phrases show candidate buttons. Selecting a candidate adds that product to the cart for price and quantity review. Payment must be selected before review, and stock changes only after confirmation.
