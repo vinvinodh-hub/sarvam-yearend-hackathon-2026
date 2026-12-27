@@ -18,7 +18,7 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "embedded-postgres": "^19.0.0-beta.20",
+    "embedded-postgres": ">=17.0.0-beta.0 <18.0.0-0",
     "prettier": "^3.10.3"
   }
 }

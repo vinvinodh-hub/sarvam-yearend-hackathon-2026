@@ -1,5 +1,5 @@
 - [x] 6A Pool and versioned schema
-- [ ] 6B Domain and routes
+- [x] 6B Domain and routes
 - [ ] 6C Import
 - [ ] 6D PostgreSQL tests
 - [ ] 6E Deployment preparation
