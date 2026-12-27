@@ -23,7 +23,7 @@ sku,name,category,unit,price,stock,threshold,target,supplier,aliases,cost
 "MCB-6A","6A single pole MCB","Protection","piece","19000","14000","5000","20000","Sri Sakthi Supplies","mcb 6a","14250"
 "SOCK-6A","6A socket","Switches","piece","8500","17000","10000","40000","Sri Sakthi Supplies","socket","6375"
 "PLUG-6A","6A three pin plug","Accessories","piece","6500","30000","10000","50000","Sri Sakthi Supplies","plug","4875"
-"LED-9W-A","9W LED bulb","Lighting","piece","12000","8000","10000","40000","Bright Electricals","9w led bulb|led bulb 9w|9 watts bulb|9 வாட்ஸ் பல்பு|9 வாட்ஸ் LED பல்பு","9000"
+"LED-9W-A","9W LED bulb","Lighting","piece","12000","8000","10000","40000","Bright Electricals","9w led bulb|led bulb 9w|9 watts bulb|9 வாட்ஸ் பல்பு|9 வாட்ஸ் LED பல்பு|9W LED பல்பு","9000"
 "HOLDER-B22","B22 bulb holder","Lighting","piece","4000","19000","10000","40000","Bright Electricals","holder","3000"
 "BELL-PUSH","Bell push switch","Switches","piece","6500","15000","5000","25000","Sri Sakthi Supplies","bell push","4875"
 "TAPE-BLK","Black insulation tape","Accessories","piece","2500","22000","10000","60000","Sri Sakthi Supplies","tape","1875"

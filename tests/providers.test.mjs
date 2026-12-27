@@ -8,6 +8,7 @@ test("Sarvam adapters construct real provider requests and enforce read/confirm 
   process.env.SARVAM_API_KEY = "synthetic-test-key";
   const store = await temporaryStore();
   const calls = [];
+  assert.equal((await store.resolve("9W LED பல்பு"))[0]?.sku, "LED-9W-A");
   const reply = (data) =>
     new Response(JSON.stringify(data), {
       status: 200,

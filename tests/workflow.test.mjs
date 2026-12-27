@@ -96,7 +96,7 @@ test("isolated HTTP workflow: billing, fractional stock, purchase order, invoice
     "/products",
     "POST",
     {
-      sku: "FRACT-001",
+      sku: "FRACT-0.01",
       name: "Fraction test cable",
       category: "Wires",
       supplier: "Test Supplier",
@@ -115,14 +115,14 @@ test("isolated HTTP workflow: billing, fractional stock, purchase order, invoice
     "/sales/drafts",
     "POST",
     {
-      items: [{ sku: "FRACT-001", quantity: "0.125", unit: "metre" }],
+      items: [{ sku: "FRACT-0.01", quantity: "0.125", unit: "metre" }],
       payment: "cash",
     },
     sh,
   );
   assert.equal(fractional.data.total, 250);
   assert.equal(
-    (await call("/products?query=FRACT-001", "GET", undefined, sh)).data[0]
+    (await call("/products?query=FRACT-0.01", "GET", undefined, sh)).data[0]
       .stock,
     5000,
   );
@@ -134,7 +134,7 @@ test("isolated HTTP workflow: billing, fractional stock, purchase order, invoice
   );
   assert.equal(fractionalSale.data.total, 250);
   assert.equal(
-    (await call("/products?query=FRACT-001", "GET", undefined, sh)).data[0]
+    (await call("/products?query=FRACT-0.01", "GET", undefined, sh)).data[0]
       .stock,
     4875,
   );
@@ -357,7 +357,7 @@ test("isolated HTTP workflow: billing, fractional stock, purchase order, invoice
   const first = await call(
     "/inventory/adjustments/drafts",
     "POST",
-    { sku: "FRACT-001", quantity: "4.5", reason: "synthetic count" },
+    { sku: "FRACT-0.01", quantity: "4.5", reason: "synthetic count" },
     oh,
   );
   assert.equal(

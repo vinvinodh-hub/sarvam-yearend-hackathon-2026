@@ -40,7 +40,7 @@ const seed = [
     8,
     10,
     40,
-    "9w led bulb|led bulb 9w|9 watts bulb|9 வாட்ஸ் பல்பு|9 வாட்ஸ் LED பல்பு",
+    "9w led bulb|led bulb 9w|9 watts bulb|9 வாட்ஸ் பல்பு|9 வாட்ஸ் LED பல்பு|9W LED பல்பு",
   ],
   [
     "WIRE-1.5-A",
@@ -436,7 +436,7 @@ export class Store extends Database {
       unit = input.unit,
       aliases = String(input.aliases ?? "").trim();
     if (
-      !/^[A-Z0-9-]{2,32}$/.test(sku) ||
+      !/^(?=.{2,32}$)[A-Z0-9-]+(?:\.[A-Z0-9-]+)*$/.test(sku) ||
       !name ||
       name.length > 100 ||
       !category ||
