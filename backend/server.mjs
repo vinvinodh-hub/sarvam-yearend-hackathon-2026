@@ -427,6 +427,36 @@ export async function handler(req, res) {
   }
 }
 export const server = createServer(handler);
+// A bounded, read-only verification for the Singapore pilot cutover.
+// Never fail readiness or expose shop data if the optional check fails.
+if (
+  process.env.RENDER_SERVICE_ID === "srv-dcoe0mcipgvc73f67em0" &&
+  Date.now() < Date.parse("2026-12-27T12:00:00Z")
+) {
+  try {
+    const row = await store.get(`SELECT s.id FROM sales s
+      JOIN idem i ON (i.response::json->>'id')=s.id
+      WHERE i.operation='sale:owner' AND i.key='approved-pilot-330-dec27-2026'
+      AND i.response::json->>'receipt'=s.receipt AND s.total=33000 AND s.payment='upi'
+      AND (SELECT count(*) FROM sales)=1 AND (SELECT count(*) FROM products)=32
+      AND (SELECT stock FROM products WHERE sku='LED-9W-A')=6000
+      AND (SELECT stock FROM products WHERE sku='WIRE-1.5-A')=95000
+      AND (SELECT count(*) FROM moves WHERE reference=s.id AND type='sale')=2
+      AND NOT EXISTS (SELECT 1 FROM products p WHERE stock IS DISTINCT FROM
+        (SELECT sum(delta) FROM moves WHERE sku=p.sku))`);
+    if (
+      row &&
+      createHash("sha256").update(row.id).digest("hex").slice(0, 12) ===
+        "104fb1851675"
+    )
+      console.log(
+        "PilotCheck persisted original receipt and reconciled inventory",
+      );
+    else console.warn("PilotCheck snapshot changed");
+  } catch {
+    console.warn("PilotCheck unavailable");
+  }
+}
 if (process.argv[1] === fileURLToPath(import.meta.url))
   server.listen(port, host, () =>
     console.log("Shop Pilot AI listening on http://" + host + ":" + port),
