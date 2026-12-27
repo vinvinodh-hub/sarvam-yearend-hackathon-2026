@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert/strict";
@@ -81,7 +81,19 @@ export function recovery() {
     ]);
     started = true;
     console.log("PilotCheck restoring on isolated Unix socket");
+    // Skip the schema itself. initdb already created public in the scratch database.
+    const toc = command("pg_restore", ["--list", dump]);
+    const list = join(dir, "objects.list");
+    writeFileSync(
+      list,
+      toc
+        .split("\n")
+        .filter((row) => !row.includes(" SCHEMA - public "))
+        .join("\n") + "\n",
+    );
     command("pg_restore", [
+      "--use-list",
+      list,
       "--no-owner",
       "--no-acl",
       "--exit-on-error",

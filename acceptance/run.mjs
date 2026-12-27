@@ -9,24 +9,34 @@ if (
   !new URL(process.env.DATABASE_URL).hostname.startsWith(
     "dpg-dcodvskipgvc73f650hg-a",
   ) ||
-  !["register", "verify"].includes(phase) ||
+  !["recover", "verify"].includes(phase) ||
   Date.now() > Date.parse("2026-12-27T12:00:00Z")
 )
   throw Error("PilotCheck scope mismatch");
 console.log("PilotCheck begin " + phase);
 const { server, store } = await import("../backend/server.mjs");
 try {
-  if (phase === "register") {
-    await new Promise((resolve, reject) =>
-      server.once("error", reject).listen(0, "127.0.0.1", resolve),
-    );
-    await pilot(store, "http://127.0.0.1:" + server.address().port, true);
-    recovery();
-  } else {
-    await pilot(store, origin, false);
-  }
+  await pilot(store, origin, false);
+  if (phase === "recover") recovery();
   console.log("PilotCheck complete " + phase);
 } catch (e) {
+  const error = String(e.stderr ?? "");
+  for (const issue of [
+    "already exists",
+    "permission denied",
+    "does not exist",
+    "connection failed",
+    "could not execute query",
+    "syntax error",
+    "unrecognized configuration parameter",
+    "extension",
+    "collation",
+    "not supported",
+    "unsupported version",
+    "invalid command",
+  ])
+    if (error.toLowerCase().includes(issue))
+      console.error("PilotCheck detail " + issue);
   console.error(
     "PilotCheck stopped",
     e.name,

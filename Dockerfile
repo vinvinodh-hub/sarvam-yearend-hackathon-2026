@@ -8,7 +8,7 @@ COPY migrations ./migrations
 COPY scripts ./scripts
 # Temporary private PostgreSQL restore drill for the approved pilot release.
 COPY acceptance ./acceptance
-RUN npm pkg set "scripts.db:migrate=node scripts/migrate.mjs && node acceptance/run.mjs register"
+RUN npm pkg set "scripts.db:migrate=node scripts/migrate.mjs && node acceptance/run.mjs recover"
 FROM postgres:17-bookworm
 COPY --from=app /usr/local/ /usr/local/
 COPY --from=app /app /app
