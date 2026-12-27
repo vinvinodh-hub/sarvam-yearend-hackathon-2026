@@ -1,7 +1,7 @@
 # Shop Pilot AI · ZVERZE SOLUTIONS
 **Speak. Sell. Simplify.** — Sarvam Year-End Hackathon 2026, Track 5
 
-A single-shop, voice-first retail operations pilot for an electrical shop. The local implementation follows the guide's domain and confirmation model. It is a **development MVP**, not an independently verified production deployment.
+A single-shop, voice-first retail operations pilot for an electrical shop. The local implementation follows the guide's domain and confirmation model. The hosted pilot has passed public HTTPS checks. Authenticated cloud acceptance is pending.
 
 ## Run locally
 
@@ -62,4 +62,4 @@ Run `npm run test:browser` with Chrome installed. Tests use temporary PostgreSQL
 
 ## Deployment
 
-The canonical [Blueprint](render.yaml) defines paid resources. Phase 6F requires approval. Read the [migration report](POSTGRESQL_MIGRATION_REPORT.md), [deployment checklist](docs/render-deployment-guide.md) and [restore procedure](docs/backup-restore.md) first. Phase 4 live AI verification is outstanding.
+The canonical [Blueprint](render.yaml) defines paid resources. [Singapore pilot](https://shop-pilot-ai-pg-fqjl.onrender.com) was deployed from feature/postgresql-migration at b3481cf. Automatic sync is disabled. The hosted instance uses managed passwords and starts without seed data. Read the [migration report](POSTGRESQL_MIGRATION_REPORT.md), [deployment checklist](docs/render-deployment-guide.md) and [restore procedure](docs/backup-restore.md) first. Phase 4 live AI verification is outstanding.

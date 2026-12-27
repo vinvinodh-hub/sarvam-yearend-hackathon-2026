@@ -1,3 +1,11 @@
+# Phase 6F · 27 December 2026 · Singapore
+
+[GitHub Actions](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52090727299) passed on b3481cf. [Render sync](https://dashboard.render.com/blueprint/exs-dcodvhmc6qcc73ftj7t0/sync/exe-dcodvhmc6qcc73ftj8f0) created a separate Docker service and managed PostgreSQL 17 database. Render reported live after the migration step. Auto-sync and auto-deployment are off. Existing services and main were preserved.
+
+Chrome verified the production sign-in form at [Shop Pilot AI](https://shop-pilot-ai-pg-fqjl.onrender.com). Run `node tests/deployed.mjs https://shop-pilot-ai-pg-fqjl.onrender.com` with local dev dependencies and Chrome. Live, ready and health returned 200. Anonymous auth/me, products and invoices returned 401. AI was disabled. The public database allowlist blocked direct SQL verification. Readiness exercised the products table through the service. No hosted shop data was seeded. Authenticated checkout, restart persistence and backup restoration remain pending.
+
+## Earlier local checkpoint
+
 # Shop Pilot AI · Local acceptance · 27 December 2026
 
 Branch feature/postgresql-migration started at ba8f550, matching remote HEAD at inspection. Deployment history from 9e1364b covered the initial Blueprint, static preview, interactive demo, multi-item commands, free full-stack demo and Sarvam settings. The canonical Blueprint now describes a separate persistent service. No push, cloud change or live provider call occurred.

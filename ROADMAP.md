@@ -68,7 +68,9 @@ Acceptance criteria:
 - [x] 6A–6C PostgreSQL schema, async application and synthetic importer
 - [x] 6D Local regression, concurrency and Chrome workflows
 - [x] 6E Prepare Docker, CI and canonical Blueprint
-- [ ] Verify Compose on a Docker host, CI on GitHub and platform validation
-- [ ] 6F Obtain approval, review roles, validate backups and restore, provision and test HTTPS deployment and restart persistence
+- [x] GitHub CI and Render deployment validation
+- [ ] Verify Compose on a Docker host
+- [x] 6F Deploy separate Singapore pilot and verify HTTPS
+- [ ] Review roles, verify hosted transactions, restart persistence and restore
 
 Keep the single-shop Node stack. Live Sarvam checks remain separately gated.

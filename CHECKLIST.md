@@ -3,4 +3,5 @@
 - [x] 6C Import
 - [x] 6D PostgreSQL tests
 - [x] 6E Deployment preparation
-- [ ] 6F Requires approval
+- [x] 6F Singapore deployment, CI and public browser checks
+- [ ] Hosted authenticated workflow, restart persistence and restore drill

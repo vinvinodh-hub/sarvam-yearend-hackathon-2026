@@ -15,4 +15,4 @@ Use the original architecture and development guide as the primary design refere
 - Before public deployment, establish HTTPS, managed credentials, backups, production database, role/security review and actual browser verification.
 
 ## Next milestone
-Phase 6F requires explicit approval for deployment or provisioning. Phase 4 needs separate billable API approval. Never seed production or target a shared database with tests. See POSTGRESQL_MIGRATION_REPORT.md.
+The initial Singapore pilot was approved and deployed. Obtain approval before further paid resources or changes to the original demo. Phase 4 needs separate billable API approval. Never seed production or target a shared database with tests. See POSTGRESQL_MIGRATION_REPORT.md.
