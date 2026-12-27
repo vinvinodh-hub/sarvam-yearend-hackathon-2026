@@ -4,3 +4,7 @@ data/
 *.db
 *.db-*
 .DS_Store
+
+*.sqlite*
+*.dump
+*.backup
