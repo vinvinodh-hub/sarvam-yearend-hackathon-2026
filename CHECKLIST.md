@@ -1,6 +1,6 @@
 - [x] 6A Pool and versioned schema
 - [x] 6B Domain and routes
-- [ ] 6C Import
+- [x] 6C Import
 - [ ] 6D PostgreSQL tests
 - [ ] 6E Deployment preparation
 - [ ] 6F Requires approval

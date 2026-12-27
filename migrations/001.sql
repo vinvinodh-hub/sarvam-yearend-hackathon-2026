@@ -14,7 +14,7 @@ CREATE TABLE invoice_files(invoice text PRIMARY KEY REFERENCES invoices(id), con
 CREATE INDEX movement_history ON moves(sku,created DESC);
 CREATE INDEX sales_history ON sales(created DESC);
 CREATE INDEX outstanding_lines ON order_lines(sku) WHERE received<ordered;
-CREATE INDEX session_user ON sessions(username);
+CREATE INDEX sessions_by_user ON sessions(username);
 CREATE INDEX receipt_order ON receipts(po);
 CREATE FUNCTION protect_moves() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN RAISE EXCEPTION 'Immutable stock history'; END $$;

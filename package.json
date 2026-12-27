@@ -12,7 +12,8 @@
     "check": "node --check backend/server.mjs && node --check backend/domain.mjs && node --check backend/sarvam.mjs && node --check frontend/app.js && node --check scripts/smoke-ai.mjs",
     "smoke:ai": "node --env-file-if-exists=.env scripts/smoke-ai.mjs",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
-    "db:seed": "node --env-file-if-exists=.env scripts/seed.mjs"
+    "db:seed": "node --env-file-if-exists=.env scripts/seed.mjs",
+    "db:import": "node --env-file-if-exists=.env scripts/import-sqlite.mjs"
   },
   "dependencies": {
     "pg": "^8.23.1"
