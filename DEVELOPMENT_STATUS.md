@@ -1,3 +1,13 @@
+# Local PostgreSQL acceptance · 27 December 2026
+
+Node 22.16 syntax checks passed. Before migration 14/14 SQLite tests passed. After migration 18/18 tests passed on isolated PostgreSQL 17, including simultaneous sales and receiving, duplicate invoice rejection, stale drafts, unsafe integers, migration rollback and persistence after pool recreation. Chrome exercised login, Dashboard, Billing, Inventory, Orders, Receiving and a ₹330 receipt. Readiness failed as expected after disconnect while liveness stayed healthy.
+
+Provider HTTP was mocked or disabled. No live provider, Compose, cloud, remote CI, disaster recovery, microphone or print verification. See [Phase 6 report](POSTGRESQL_MIGRATION_REPORT.md).
+
+---
+
+Historical evidence follows.
+
 # Development Status — Phase 3
 
 **Project:** Shop Pilot AI by ZVERZE SOLUTIONS

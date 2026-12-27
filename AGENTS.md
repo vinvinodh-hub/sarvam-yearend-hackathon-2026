@@ -10,11 +10,9 @@ Use the original architecture and development guide as the primary design refere
 - Use synthetic data only. Never read out, commit, log or expose .env, API keys, private invoices or the data directory.
 - Do not use AI output to execute uncontrolled writes. Prices and inventory come from database; a human confirms persisted drafts.
 - Maintain atomic stock movements, idempotency, price revalidation, authorization and receipt integrity; test conflicts and retries.
-- Preserve the local runnable baseline while planning migration to React/TypeScript, FastAPI and PostgreSQL when the environment supports it.
+- Keep Node 22, browser JS/CSS and PostgreSQL. Add new numbered SQL migrations and preserve applied checksums. Use the transaction client for all writes. Run npm run test:browser for retail changes.
 - Do not claim live Sarvam usage or deployment without actually verifying the connection or deployed URL.
 - Before public deployment, establish HTTPS, managed credentials, backups, production database, role/security review and actual browser verification.
 
 ## Next milestone
-Complete live Sarvam verification with an account-provided key stored only in .env:
-`npm run smoke:ai` tests Tamil/English intent and speech output; supply an authorized synthetic audio file and invoice for the other adapters.
-Then run browser workflows on localhost and prepare verified deployment.
+Phase 6F requires explicit approval for deployment or provisioning. Phase 4 needs separate billable API approval. Never seed production or target a shared database with tests. See POSTGRESQL_MIGRATION_REPORT.md.

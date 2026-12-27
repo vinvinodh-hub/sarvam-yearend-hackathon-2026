@@ -3,20 +3,23 @@
 
 A single-shop, voice-first retail operations pilot for an electrical shop. The local implementation follows the guide's domain and confirmation model. It is a **development MVP**, not an independently verified production deployment.
 
-## Run on your Mac
-Requires Node.js 22.13+ (Node 22.16 was used for tests). No npm install is needed.
+## Run locally
+
+Use Node 22.13+ and PostgreSQL 17. With Docker Compose installed, run these commands from the repository root.
 
 ```sh
-cd shop-pilot-ai
-cp .env.example .env
-npm start
+npm ci
+docker compose up -d --build
+docker compose exec app npm run db:seed
 ```
 
-Navigate to `http://localhost:<PORT>`, using the `PORT` value from `.env` (8080 by default). Default development logins:
-- Owner: `owner` / `pilot-owner-demo`
-- Staff: `staff` / `pilot-staff-demo`
+Open http://localhost:8080 and use owner / pilot-owner-demo or staff / pilot-staff-demo for this local synthetic instance only. Compose migrates on startup. Seed once on an empty catalogue. The named volume survives container replacement. Compose intentionally uses local defaults with AI disabled.
 
-Set `OWNER_PASSWORD` and `STAFF_PASSWORD` to unique passwords in .env. The database and private uploaded invoices are stored in data/; never commit data/ or .env. Change the credentials before exposing the server. To start clean, stop the server and move the data directory out of the project (do not delete business data).
+For a host Node process, start only the database with `docker compose up -d db`. Set DATABASE_URL locally as shown in .env.example without overwriting existing settings. Run `npm run db:migrate`, then `npm run db:seed` only for a new demo, then `npm start`. Import and seeding are mutually exclusive. See the [migration guide](docs/database-migration-guide.md).
+
+## Live AI requires separate approval
+
+After approval, use `npm run smoke:ai` locally with development dependencies. Optional arguments are `--audio ./sample.wav --invoice ./sample.pdf`. Use authorized synthetic files only.
 
 ## Enable real Sarvam AI
 1. Create a Sarvam API key in your account and set `SARVAM_API_KEY` in local .env. Do not paste it into source or chat.
@@ -40,10 +43,10 @@ Provider reference links (verified 25 Dec 2026):
 6. Test the invoice path with an authorized synthetic PDF/image. Verify supplier and SKU/quantity mismatches before entering accepted quantities. Source files are private; extract and physical receipt remain separate.
 
 ## Architecture
-Responsive browser UI → authenticated HTTP API → intent router / bounded Sarvam adapters → transaction domain → persistent SQLite. The server uses exact paise and thousandths of quantities. Confirmations use stored drafts, actor ownership, expiration and idempotency keys. Transactions commit stock movements and corresponding records together. No AI-generated prices or uncontrolled writes. Single shop only.
+Responsive browser UI → authenticated HTTP API → intent router / bounded Sarvam adapters → transaction domain → managed or local PostgreSQL. The server uses exact paise and thousandths of quantities. Confirmations use stored drafts, actor ownership, expiration and idempotency keys. Transactions commit stock movements and corresponding records together. No AI-generated prices or uncontrolled writes. Single shop only.
 
 - frontend/ — responsive dashboard, billing, catalogue, inventory, orders, receiving, print receipt
-- backend/domain.mjs — SQLite schema, business transactions, audit ledger, sessions
+- backend/domain.mjs — business transactions, audit ledger, sessions
 - backend/server.mjs — HTTP routing, validation, auth and private files
 - backend/sarvam.mjs — direct Sarvam REST providers
 - tests/ — unit, simulated HTTP API and mock-provider contract tests
@@ -55,31 +58,8 @@ Responsive browser UI → authenticated HTTP API → intent router / bounded Sar
 npm run check
 npm test
 ```
-All automated tests use transient test databases, including an isolated HTTP-handler workflow for the ₹330 sale and purchase/receiving scenario. Provider tests mock HTTP deliberately; they do not demonstrate live Sarvam usage. Phase 3 browser workflows were run on a separate temporary SQLite instance at port 9595; the persistent `data/shop.db` was not modified. See [PHASE_3_REPORT.md](PHASE_3_REPORT.md) for verified scenarios and limits.
+Run `npm run test:browser` with Chrome installed. Tests use temporary PostgreSQL and mocked or disabled providers. The local test server needs shared memory and loopback sockets. CI uses a dedicated PostgreSQL service.
 
-## Container and deployment
-A Dockerfile and Compose file are included as a reproducible **local** container option (not executed in this environment). With Docker installed and .env configured: `docker compose up --build`. The compose file binds to localhost, with a persistent data volume. The production environment flag refuses startup without strong passwords and an HTTPS app origin. On Render it uses the platform-provided `RENDER_EXTERNAL_URL`; on other hosts set `APP_ORIGIN`. TLS must be terminated by an HTTPS reverse proxy. Do not expose this MVP publicly until the production checklist below is completed.
+## Deployment
 
-`render.yaml` deploys the static frontend preview. `render.demo.yaml` deploys the original full-stack app as a free Docker web service, with SQLite and invoice files on Render's ephemeral filesystem. Render generates separate owner and staff passwords; view them in that service's Environment page. This free demo can reset its data after a restart, idle spin-down, or deploy. Use synthetic data only. The Blueprint sets Sarvam model IDs, but AI stays unavailable until `SARVAM_API_KEY` is added under the service's Environment page in Render. Never commit or paste the key into chat.
-
-## Production and remaining work
-- Migrate to PostgreSQL with migrations, tenant scopes, constraints and transactional locking; managed auth and deployment secret management. The recommended React/TypeScript/FastAPI stack was unavailable in the sandbox (blocked registry network), so this initial tested slice uses Node built-ins and browser JS. SQLite is an experimental Node runtime API.
-- Complete Tamil UI localization (primary navigation and dashboard labels translated; many operational labels still English). Validate Tamil, English and code-mixed STT on real scripted utterances.
-- Live API smoke testing, actual provider quotas, structured result/annotation review, retry policy and provider metrics. Test extraction with actual synthetic invoices. UI supports manual SKU reconciliation against the PO; automatic discrepancies, unplanned receiving and controlled split-invoice review are future work.
-- Catalogue create is implemented; editing prices and units, supplier master data, cancellation/return/reversal workflows and GST compliance require more work. Receipt is not a tax invoice. Credit/payments/WhatsApp integration and offline sync intentionally excluded.
-- Phase 3 verified core browser workflows, keyboard interaction and desktop/tablet/mobile layouts on an isolated synthetic database. Receipt print completion and microphone permission remain unverified. The user's current app was observed rendering its sign-in screen on localhost port 9594; use the `PORT` value from `.env` for the active server.
-- Complete audit/security review, upload retention/deletion, malware screening, durable rate limiting, backups/restore, CSRF/security testing and deployment monitoring.
-- Confirm real business data with the owner before any pilot. No public deployment has been made.
-
-Phase 3 verification inventory and remaining work are tracked in [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), [ROADMAP.md](ROADMAP.md), [docs/test-results.md](docs/test-results.md) and [PHASE_3_REPORT.md](PHASE_3_REPORT.md). Phase 4 live Sarvam verification has not started and requires approval before billable requests.
-
-## Codex continuation checkpoint
-This folder is the active local Codex project. After setting your Sarvam key in .env, run:
-
-```sh
-npm run smoke:ai
-# Optional authorized synthetic test inputs:
-npm run smoke:ai -- --audio ./sample-command.wav --invoice ./sample-invoice.pdf
-```
-
-This command makes real billed Sarvam requests, checks both English and Tamil billing intent against a temporary in-memory catalogue, and verifies Bulbul's audio response. The optional inputs exercise Saaras and Document AI; their contents are sent to Sarvam. The script never commits sales or changes the persistent shop database. A successful provider response is not proof of transcription or extraction accuracy; review results separately. The key is never printed.
+The canonical [Blueprint](render.yaml) defines paid resources. Phase 6F requires approval. Read the [migration report](POSTGRESQL_MIGRATION_REPORT.md), [deployment checklist](docs/render-deployment-guide.md) and [restore procedure](docs/backup-restore.md) first. Phase 4 live AI verification is outstanding.

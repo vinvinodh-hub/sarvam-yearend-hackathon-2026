@@ -63,17 +63,12 @@ Acceptance criteria:
 - Backup restore is demonstrated; uploaded documents have an owner-approved retention policy.
 - No secrets or private business data appear in source control, logs or test fixtures.
 
-## Phase 6 — Production architecture and deployment readiness
+## Phase 6 — Persistent deployment
 
-Tasks:
+- [x] 6A–6C PostgreSQL schema, async application and synthetic importer
+- [x] 6D Local regression, concurrency and Chrome workflows
+- [x] 6E Prepare Docker, CI and canonical Blueprint
+- [ ] Verify Compose on a Docker host, CI on GitHub and platform validation
+- [ ] 6F Obtain approval, review roles, validate backups and restore, provision and test HTTPS deployment and restart persistence
 
-- Plan and execute migration to React/TypeScript, FastAPI and PostgreSQL when the environment supports it; preserve transaction and human-confirmation invariants.
-- Implement schema migrations, tenant scoping, concurrency controls and production authentication.
-- Establish managed credentials, production database, backups, HTTPS, monitoring and a deployment target.
-- Run concurrency, browser, accessibility and performance verification against the candidate deployment.
-
-Acceptance criteria:
-
-- Atomic stock movement, idempotency, price revalidation, authorization and receipt integrity pass against PostgreSQL under concurrent requests.
-- HTTPS deployment, backups/restore, role review and actual browser verification are complete.
-- A deployed URL and live provider usage are reported only after direct verification.
+Keep the single-shop Node stack. Live Sarvam checks remain separately gated.
