@@ -19,3 +19,11 @@ WHERE stock IS DISTINCT FROM (SELECT sum(delta) FROM moves WHERE sku=p.sku);
 ```
 
 Isolate the restored service, invalidate restored sessions and rotate credentials before reopening access. Test sign-in, a known receipt and probes. Record elapsed time and restore point. Obtain approval before switching the internal connection. Retain the old target read-only through acceptance. No restore drill has run yet.
+
+## Singapore pilot rehearsal · 27 December 2026
+
+The Render pre-deploy process ran a PostgreSQL 17 custom-format logical export against the internal database using a read-only connection. It exported the public schema, excluding data in users, sessions, invoices and invoice_files. The synthetic pilot had no invoices. The first attempt to restore into a fresh cluster failed. The retry reused the public schema already created by initdb by filtering that schema entry out of the archive list. It ran pg_restore in a single transaction against a different ephemeral cluster on a private Unix socket with TCP disabled.
+
+The restored copy had 32 products, 34 movements, one UPI sale of 33,000 paise and a matching saved response and receipt. All ledger balances matched. User and session counts were zero. The scratch cluster and temporary export were removed. This demonstrates the synthetic business-record restore path only. No durable export was retained. A managed point-in-time restore, invoice restoration, scheduled exports and retention verification remain separate operational tasks.
+
+See commit afe1595 for the temporary rehearsal tooling. Do not redeploy that image. Its time-limited pre-deploy command was removed in 1aadb2a.

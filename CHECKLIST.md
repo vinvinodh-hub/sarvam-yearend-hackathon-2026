@@ -4,4 +4,6 @@
 - [x] 6D PostgreSQL tests
 - [x] 6E Deployment preparation
 - [x] 6F Singapore deployment, CI and public browser checks
-- [ ] Hosted authenticated workflow, restart persistence and restore drill
+- [x] Hosted authenticated checkout, redeployment persistence and isolated business-record restore
+- [ ] Managed backup retention, full recovery and hosted AI activation
+- [ ] Recheck Tamil intent and verify Saaras and Document AI after separate approval

@@ -37,6 +37,8 @@ Acceptance criteria:
 
 ## Phase 4 — Live Sarvam verification
 
+English intent and Bulbul Tamil speech passed locally. The Tamil mixed-language case requested clarification. Further billable calls and hosted enablement require separate approval.
+
 Tasks:
 
 - Configure an account-provided key only in local `.env`; verify real Tamil/English intent and Bulbul speech using `npm run smoke:ai`.
@@ -71,6 +73,7 @@ Acceptance criteria:
 - [x] GitHub CI and Render deployment validation
 - [ ] Verify Compose on a Docker host
 - [x] 6F Deploy separate Singapore pilot and verify HTTPS
-- [ ] Review roles, verify hosted transactions, restart persistence and restore
+- [x] Verify owner and staff API access, hosted sale and synthetic business-data restore
+- [ ] Verify managed backup retention, full restore and production privilege review
 
 Keep the single-shop Node stack. Live Sarvam checks remain separately gated.
