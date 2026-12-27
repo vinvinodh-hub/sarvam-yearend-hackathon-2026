@@ -37,6 +37,8 @@ Acceptance criteria:
 
 ## Phase 4 — Live Sarvam verification
 
+English intent and Bulbul Tamil speech passed locally. The Tamil mixed-language case requested clarification. Further billable calls and hosted enablement require separate approval.
+
 Tasks:
 
 - Configure an account-provided key only in local `.env`; verify real Tamil/English intent and Bulbul speech using `npm run smoke:ai`.
@@ -63,17 +65,15 @@ Acceptance criteria:
 - Backup restore is demonstrated; uploaded documents have an owner-approved retention policy.
 - No secrets or private business data appear in source control, logs or test fixtures.
 
-## Phase 6 — Production architecture and deployment readiness
+## Phase 6 — Persistent deployment
 
-Tasks:
+- [x] 6A–6C PostgreSQL schema, async application and synthetic importer
+- [x] 6D Local regression, concurrency and Chrome workflows
+- [x] 6E Prepare Docker, CI and canonical Blueprint
+- [x] GitHub CI and Render deployment validation
+- [ ] Verify Compose on a Docker host
+- [x] 6F Deploy separate Singapore pilot and verify HTTPS
+- [x] Verify owner and staff API access, hosted sale and synthetic business-data restore
+- [ ] Verify managed backup retention, full restore and production privilege review
 
-- Plan and execute migration to React/TypeScript, FastAPI and PostgreSQL when the environment supports it; preserve transaction and human-confirmation invariants.
-- Implement schema migrations, tenant scoping, concurrency controls and production authentication.
-- Establish managed credentials, production database, backups, HTTPS, monitoring and a deployment target.
-- Run concurrency, browser, accessibility and performance verification against the candidate deployment.
-
-Acceptance criteria:
-
-- Atomic stock movement, idempotency, price revalidation, authorization and receipt integrity pass against PostgreSQL under concurrent requests.
-- HTTPS deployment, backups/restore, role review and actual browser verification are complete.
-- A deployed URL and live provider usage are reported only after direct verification.
+Keep the single-shop Node stack. Live Sarvam checks remain separately gated.

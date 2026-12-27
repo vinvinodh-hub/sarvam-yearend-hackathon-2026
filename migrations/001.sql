@@ -1,0 +1,21 @@
+ CREATE TABLE products(sku TEXT PRIMARY KEY,name TEXT NOT NULL,category TEXT NOT NULL,unit TEXT CHECK(unit IN ('piece','metre')),price BIGINT NOT NULL CHECK(price>=0),stock BIGINT NOT NULL CHECK(stock>=0),threshold BIGINT NOT NULL,target BIGINT NOT NULL,supplier TEXT NOT NULL,aliases TEXT NOT NULL,cost BIGINT NOT NULL CHECK(cost>=0));
+ CREATE TABLE moves(id TEXT PRIMARY KEY,sku TEXT NOT NULL REFERENCES products(sku),delta BIGINT NOT NULL,type TEXT NOT NULL,reference TEXT NOT NULL,actor TEXT NOT NULL,reason TEXT,created TEXT NOT NULL);
+ CREATE TABLE drafts(id TEXT PRIMARY KEY,type TEXT NOT NULL,actor TEXT NOT NULL,payload TEXT NOT NULL,created TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending');
+ CREATE TABLE sales(id TEXT PRIMARY KEY,receipt TEXT UNIQUE NOT NULL,actor TEXT NOT NULL,payment TEXT NOT NULL,total BIGINT NOT NULL,lines TEXT NOT NULL,created TEXT NOT NULL);
+ CREATE TABLE orders(id TEXT PRIMARY KEY,number TEXT UNIQUE NOT NULL,supplier TEXT NOT NULL,status TEXT NOT NULL,actor TEXT NOT NULL,created TEXT NOT NULL);
+ CREATE TABLE order_lines(po TEXT NOT NULL REFERENCES orders(id),sku TEXT NOT NULL REFERENCES products(sku),ordered BIGINT NOT NULL CHECK(ordered>0),received BIGINT NOT NULL DEFAULT 0 CHECK(received>=0 AND received<=ordered),cost BIGINT NOT NULL,PRIMARY KEY(po,sku));
+ CREATE TABLE invoices(id TEXT PRIMARY KEY,hash TEXT UNIQUE NOT NULL,filename TEXT NOT NULL,status TEXT NOT NULL,job TEXT,result TEXT,created TEXT NOT NULL);
+ CREATE TABLE receipts(id TEXT PRIMARY KEY,po TEXT NOT NULL REFERENCES orders(id),invoice TEXT UNIQUE REFERENCES invoices(id),identity TEXT UNIQUE,lines TEXT NOT NULL,actor TEXT NOT NULL,created TEXT NOT NULL);
+ CREATE TABLE idem(operation TEXT,key TEXT,request TEXT NOT NULL,response TEXT NOT NULL,PRIMARY KEY(operation,key));
+ CREATE TABLE users(username TEXT PRIMARY KEY,role TEXT NOT NULL CHECK(role IN ('owner','staff')),salt TEXT NOT NULL,secret TEXT NOT NULL);
+ CREATE TABLE sessions(token TEXT PRIMARY KEY,username TEXT NOT NULL REFERENCES users(username),expires BIGINT NOT NULL);
+ CREATE TABLE audit(id TEXT PRIMARY KEY,actor TEXT NOT NULL,action TEXT NOT NULL,reference TEXT NOT NULL,created TEXT NOT NULL);
+CREATE TABLE invoice_files(invoice text PRIMARY KEY REFERENCES invoices(id), content bytea NOT NULL CHECK(octet_length(content) BETWEEN 1 AND 10485760));
+CREATE INDEX movement_history ON moves(sku,created DESC);
+CREATE INDEX sales_history ON sales(created DESC);
+CREATE INDEX outstanding_lines ON order_lines(sku) WHERE received<ordered;
+CREATE INDEX sessions_by_user ON sessions(username);
+CREATE INDEX receipt_order ON receipts(po);
+CREATE FUNCTION protect_moves() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN RAISE EXCEPTION 'Immutable stock history'; END $$;
+CREATE TRIGGER immutable_moves BEFORE UPDATE OR DELETE OR TRUNCATE ON moves FOR EACH STATEMENT EXECUTE FUNCTION protect_moves();

@@ -1,3 +1,27 @@
+# Hosted pilot update · 27 December 2026
+
+[Business acceptance evidence](docs/pilot-acceptance.md) covers 32 products, one confirmed synthetic ₹330 sale, role restrictions, a reconciled scratch restore and persistence after redeployment. All 19 local PostgreSQL tests passed. English intent and Tamil speech passed live locally. Tamil intent returned clarification. Hosted AI remains off.
+
+## Historical deployment notes
+
+# Phase 6F · 27 December 2026 · Singapore
+
+[GitHub Actions](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52090727299) passed on b3481cf. [Render sync](https://dashboard.render.com/blueprint/exs-dcodvhmc6qcc73ftj7t0/sync/exe-dcodvhmc6qcc73ftj8f0) created a separate Docker service and managed PostgreSQL 17 database. Render reported live after the migration step. Auto-sync and auto-deployment are off. Existing services and main were preserved.
+
+Chrome verified the production sign-in form at [Shop Pilot AI](https://shop-pilot-ai-pg-fqjl.onrender.com). Run `node tests/deployed.mjs https://shop-pilot-ai-pg-fqjl.onrender.com` with local dev dependencies and Chrome. Live, ready and health returned 200. Anonymous auth/me, products and invoices returned 401. AI was disabled. The public database allowlist blocked direct SQL verification. Readiness exercised the products table through the service. No hosted shop data was seeded. Authenticated checkout, restart persistence and backup restoration remain pending.
+
+## Earlier local checkpoint
+
+# Local PostgreSQL acceptance · 27 December 2026
+
+Node 22.16 syntax checks passed. Before migration 14/14 SQLite tests passed. After migration 18/18 tests passed on isolated PostgreSQL 17, including simultaneous sales and receiving, duplicate invoice rejection, stale drafts, unsafe integers, migration rollback and persistence after pool recreation. Chrome exercised login, Dashboard, Billing, Inventory, Orders, Receiving and a ₹330 receipt. Readiness failed as expected after disconnect while liveness stayed healthy.
+
+Provider HTTP was mocked or disabled. No live provider, Compose, cloud, remote CI, disaster recovery, microphone or print verification. See [Phase 6 report](POSTGRESQL_MIGRATION_REPORT.md).
+
+---
+
+Historical evidence follows.
+
 # Development Status — Phase 3
 
 **Project:** Shop Pilot AI by ZVERZE SOLUTIONS
@@ -54,3 +78,7 @@ Selecting “Choose saved invoice” previously left the previously selected inv
 - React/TypeScript, FastAPI, PostgreSQL migration, multi-shop tenancy, managed authentication, and production security/operations remain future work.
 
 Phase 3 browser and automated workflows are substantially verified; print completion and microphone permission remain limited checks. Phase 4 has not started and awaits approval.
+
+## Matching correction · 27 December 2026
+
+Product resolution now normalizes common wattage spellings and preserves unmatched phrases and candidate options. The UI highlights unresolved text in red and requires payment selection before review. Verification used mocked provider responses and isolated PostgreSQL. The feature branch has not been deployed for this correction.
