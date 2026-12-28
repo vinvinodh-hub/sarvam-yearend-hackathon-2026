@@ -1,5 +1,12 @@
 # Phase 7 acceptance and live AI plan
 
+## 28 Dec 2026 clarification recovery checkpoint
+
+Local verification for this change passed on 28 Dec 2026. `npm run check` passed, `npm test` passed 20/20, and `npm run test:browser` reported `Receipt and probes passed`. The browser test used mocked intent responses and isolated synthetic PostgreSQL. GitHub CI for this new commit has not run, and Render remains on `9c34182`.
+
+Render still reports Phase 7 core commit `9c34182` live. This no-candidate search, quantity and removal change is local to `feature/phase-7-pilot-readiness` and has not been deployed. The core browser and PostgreSQL results predate this change; this change has its own isolated browser and PostgreSQL verification. Provider tests remain mocked. Earlier approved live English intent and Tamil speech checks do not establish live Saaras or Document AI verification. Invoice-inclusive recovery and managed backup retention remain open.
+
+
 ## Isolated acceptance
 
 The cart merges manual, typed AI and spoken AI results through the same `assist` path. Repeated SKUs add their quantities. An unresolved phrase stays visible while resolved items remain in the cart. Every line shows catalogue name, unit, quantity, unit price and total. The bill cannot be reviewed until payment and every quantity are valid and all phrases are resolved. The existing server draft, price revalidation, confirmation and idempotency rules remain authoritative.
@@ -22,3 +29,7 @@ Each row is a separate future approval. Run against synthetic inputs and an isol
 | Document AI | Authorized synthetic supplier PDF with known SKU, quantity and invoice number | Structured fields and job completion, no stock change | 1 extraction plus at most 18 status polls |
 
 The earlier local live check passed English intent and Tamil Bulbul speech. Tamil intent requested clarification. Saaras and Document AI remain unverified live. The hosted `aiConfigured` indicator reports only key presence.
+
+## No-candidate recovery acceptance
+
+The isolated browser fixture exercises no-result search, corrected quantity before mapping, a searched catalogue match, escaped HTML-like text, preservation of other lines, removal of an unmatched line, and review gating. It checks stock before ordinary confirmation. The catalogue is already loaded by the signed-in app, so search makes no provider call.

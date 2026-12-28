@@ -1,5 +1,12 @@
 # Phase 7 report
 
+## 28 Dec 2026 clarification recovery checkpoint
+
+Local verification for this change passed on 28 Dec 2026. `npm run check` passed, `npm test` passed 20/20, and `npm run test:browser` reported `Receipt and probes passed`. The browser test used mocked intent responses and isolated synthetic PostgreSQL. GitHub CI for this new commit has not run, and Render remains on `9c34182`.
+
+Render still reports Phase 7 core commit `9c34182` live. This no-candidate search, quantity and removal change is local to `feature/phase-7-pilot-readiness` and has not been deployed. The core browser and PostgreSQL results predate this change; this change has its own isolated browser and PostgreSQL verification. Provider tests remain mocked. Earlier approved live English intent and Tamil speech checks do not establish live Saaras or Document AI verification. Invoice-inclusive recovery and managed backup retention remain open.
+
+
 ## Current checkpoint
 
 Phase 7 work is on `feature/phase-7-pilot-readiness`, based on `main` commit `e2fb8a4`. The Singapore pilot was observed live at `e2fb8a4` before this work. Phase 7 has not been deployed. The existing `.vscode/` folder remains untracked and unchanged.
@@ -17,3 +24,7 @@ See [acceptance evidence](docs/phase-7-acceptance.md) and [test results](docs/te
 A resolved line in a newly opened cart is still subject to server-side stock and price checks when the user requests a draft, and again at confirmation. Live speech transcription quality and provider extraction are outside mocked tests. Full backup restoration including invoice bytes, managed retention, least-privilege runtime credentials and production monitoring remain open. This remains a single-shop pilot.
 
 The required checks passed locally. `npm run check` completed without syntax errors. `npm test` passed 20/20. `npm run test:browser` completed the synthetic checkout and reported `Receipt and probes passed`.
+
+## No-candidate recovery fix
+
+The previous clarification view showed an unmatched phrase without a way to map or remove it when the resolver returned no options. The new view keeps the red escaped phrase, offers catalogue search over already-loaded names, SKUs, categories and aliases, requires an editable positive quantity, and provides Remove item. Other cart lines stay intact. A selected product contributes its catalogue SKU and price through the existing cart and server draft flow. Review remains blocked until all unresolved lines are mapped or removed.

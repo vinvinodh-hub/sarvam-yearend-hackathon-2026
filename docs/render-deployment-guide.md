@@ -1,5 +1,10 @@
 # Phase 7 current status
 
+## 28 Dec 2026 clarification recovery checkpoint
+
+Render still reports Phase 7 core commit `9c34182` live. This no-candidate search, quantity and removal change is local to `feature/phase-7-pilot-readiness` and has not been deployed. The core browser and PostgreSQL results predate this change; this change has its own isolated browser and PostgreSQL verification. Provider tests remain mocked. Earlier approved live English intent and Tamil speech checks do not establish live Saaras or Document AI verification. Invoice-inclusive recovery and managed backup retention remain open.
+
+
 The current work is on `feature/phase-7-pilot-readiness`, branched from `main` at `e2fb8a4`. Render reported the Singapore pilot live at `e2fb8a4` before this phase. Its product matching fix is deployed. Hosted AI configuration means a key is present; it does not verify each provider. Phase 7 has not been deployed. The free demo and static preview are retired from the active release path. The hosted synthetic checkout and redeployment persistence were verified in Phase 6. Full invoice-inclusive backup restoration and managed retention remain open. Live Saaras and Document AI remain open.
 
 See [Phase 7 report](../PHASE_7_REPORT.md) and [acceptance plan](phase-7-acceptance.md).
@@ -19,3 +24,5 @@ See [Phase 7 report](../PHASE_7_REPORT.md) and [acceptance plan](phase-7-accepta
 ## Phase 7 release gates
 
 Review runtime database grants separately from migration grants, test owner and staff authorization, rate limits, session expiry, CSRF origin checks and private invoice access. Log request IDs, provider status, latency and failures without speech content, invoice bytes, credentials or personal details. Verify manual billing after AI failures and quota responses. This remains a single-shop pilot with no tenant isolation. Retired free demo and static preview services are not part of the active release path. Phase 7 code is not yet deployed.
+
+The no-candidate recovery change is not on Render. Before a future release, review the feature commit, run isolated CI, deploy through the existing pilot workflow, and verify the served browser bundle. No Render setting is changed by this checkpoint.

@@ -1,5 +1,10 @@
 # Phase 7 checklist
 
+## 28 Dec 2026 clarification recovery checkpoint
+
+Render still reports Phase 7 core commit `9c34182` live. This no-candidate search, quantity and removal change is local to `feature/phase-7-pilot-readiness` and has not been deployed. The core browser and PostgreSQL results predate this change; this change has its own isolated browser and PostgreSQL verification. Provider tests remain mocked. Earlier approved live English intent and Tamil speech checks do not establish live Saaras or Document AI verification. Invoice-inclusive recovery and managed backup retention remain open.
+
+
 - [x] 7A Merge manual, typed AI and spoken AI cart additions
 - [x] 7B Add isolated browser regression coverage
 - [x] 7C Prepare live AI matrix without provider calls
