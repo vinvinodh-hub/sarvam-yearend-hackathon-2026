@@ -3,8 +3,10 @@ import { readFileSync, existsSync } from "node:fs";
 import { resolve, extname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID, createHash } from "node:crypto";
+import { createRequire } from "node:module";
 import { Store, DomainError } from "./domain.mjs";
 import * as ai from "./sarvam.mjs";
+const { version } = createRequire(import.meta.url)("../package.json");
 const root = fileURLToPath(new URL("../frontend/", import.meta.url));
 const production =
   process.env.APP_ENV === "production" ||
@@ -153,6 +155,8 @@ export async function handler(req, res) {
         status: "ok",
         aiConfigured: !!process.env.SARVAM_API_KEY,
         mode: production ? "production" : "demo",
+        version,
+        build: process.env.RENDER_GIT_COMMIT?.slice(0, 12) || process.env.GITHUB_SHA?.slice(0, 12) || "local development",
       });
     if (route === "/auth/login" && m === "POST") {
       limit("login:" + req.socket.remoteAddress, 8);

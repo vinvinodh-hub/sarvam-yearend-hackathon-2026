@@ -685,9 +685,10 @@ export class Store extends Database {
     return { ...s, lines: unpack(s.lines) };
   }
   async listSales() {
-    return await this.all(
-      "SELECT id,receipt,payment,total,created FROM sales ORDER BY created DESC LIMIT 100",
+    const sales = await this.all(
+      "SELECT id,receipt,payment,total,created,lines FROM sales ORDER BY created DESC LIMIT 100",
     );
+    return sales.map((sale) => ({ ...sale, lines: unpack(sale.lines) }));
   }
   async adjustDraft(actor, sku, quantity, reason) {
     const p = await this.product(sku);

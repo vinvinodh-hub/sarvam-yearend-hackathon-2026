@@ -91,6 +91,10 @@ test("API authentication, role checks, confirmation and AI fallback", async () =
   assert.equal(r.status, 200);
   assert.equal(r.data.total, 33000);
   assert.deepEqual((await confirm()).data, r.data);
+  const history = await call("/sales", "GET", undefined, h);
+  assert.equal(history.data[0].receipt, r.data.receipt);
+  assert.equal(history.data[0].lines[0].name, "9W LED bulb");
+  assert.equal((await call("/sales/" + r.data.id + "/receipt", "GET", undefined, h)).data.receipt, r.data.receipt);
   assert.equal(
     (await call("/reports/daily", "GET", undefined, h)).data.total,
     33000,
@@ -101,6 +105,7 @@ test("API authentication, role checks, confirmation and AI fallback", async () =
   );
   assert.equal((await call("/auth/logout", "POST", {}, h)).status, 200);
   assert.equal((await call("/products", "GET", undefined, h)).status, 401);
+  assert.equal((await call("/sales", "GET", undefined, h)).status, 401);
 });
 test("owner creates catalogue item; duplicate SKU rejected; unsafe origin rejected", async () => {
   const owner = await call("/auth/login", "POST", {
