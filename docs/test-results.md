@@ -1,3 +1,13 @@
+# Phase 7 current status
+
+## Current release status · 28 Dec 2026
+
+Phase 7 feature branch `feature/phase-7-pilot-readiness` is based on `main` at `e2fb8a4`. Its recovery commit `3af04be` passed [GitHub CI](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52285240385) and was verified live on the Singapore pilot. The user reports an authenticated smoke test in which catalogue search and selection and removing an unmatched item worked. This user test was not independently automated on the hosted service. Read-only hosted Chrome checks passed for sign-in, health, readiness and anonymous authorization. Local mocked-provider tests passed 20/20 against isolated PostgreSQL, and the browser regression passed. No live Sarvam calls were made for this fix. The hosted key-presence indicator does not verify provider behavior. Live Saaras and Document AI checks, invoice-inclusive recovery, managed backup retention, least-privilege runtime access, monitoring and security review remain open.
+
+The feature PR will preserve commits with a GitHub merge commit. The resulting main SHA and redeployment are pending.
+
+## Historical notes · dated checkpoints
+
 # Hosted pilot update · 27 December 2026
 
 [Business acceptance evidence](pilot-acceptance.md) covers 32 products, one confirmed synthetic ₹330 sale, role restrictions, a reconciled scratch restore and persistence after redeployment. All 19 local PostgreSQL tests passed. English intent and Tamil speech passed live locally. Tamil intent returned clarification. Hosted AI remains off.
@@ -59,3 +69,7 @@ Use personal Mac terminal to start app. Follow README demo, verify the ₹330 bi
 The catalogue resolver now compares normalized SKU, name, category and aliases. It accepts case, punctuation, whitespace, speech fillers and equivalent wattage forms such as `12W`, `12 W` and `12 watts`. Exact normalized matches take priority. Ambiguous matches return choices. Unknown phrases remain visible in red with accessible labels. Candidate selection fills the reviewable cart with database catalogue values. Unclear payment stays unselected.
 
 Mocked Sarvam and isolated PostgreSQL tests covered the 12W transcript, exact SKU, Tamil alias, multiple products, unknown and ambiguous descriptions, missing quantity and payment, and unchanged stock before confirmation. Chrome checked red text, candidate controls, HTML escaping and the normal ₹330 confirmation workflow. `npm run check`, `npm test` and `npm run test:browser` passed. No live provider or hosted deployment was run. Quantity extraction still depends on the provider response. A provider response that incorrectly calls wattage a quantity requires user review.
+
+## Phase 7 local verification
+
+On the isolated synthetic PostgreSQL instance, `npm run check` passed and `npm test` passed 20 of 20. `npm run test:browser` passed with a multi-item mocked AI command, later manual add, a second AI command repeating a SKU, clarification with retained lines, candidate selection, HTML escaping, invalid quantity blocking, removal, payment changes, zero stock movement before confirmation and the existing ₹330 confirmation. No hosted or live provider test was run for Phase 7.
