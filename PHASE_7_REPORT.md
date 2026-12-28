@@ -1,5 +1,12 @@
 # Phase 7 report
 
+## Release status · 28 Dec 2026
+
+The no-candidate clarification recovery commits `fd0f30c` and `3af04be` are pushed to `feature/phase-7-pilot-readiness`. GitHub Actions for `3af04be` [passed](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52285240385). Render reports `3af04be` live on the [Singapore pilot](https://shop-pilot-ai-pg-fqjl.onrender.com). A read-only hosted Chrome check passed for the sign-in page, live and ready endpoints, and anonymous access restrictions. The served frontend contains the new catalogue search, quantity and Remove item controls. Hosted authenticated clarification was not exercised. The earlier Phase 7 core release was `9c34182`. Local mocked-provider and isolated PostgreSQL checks passed 20/20 and the browser recovery regression passed. No live Sarvam calls were made for this change. Invoice-inclusive recovery, managed backup retention, live Saaras and Document AI verification remain open.
+
+Earlier checkpoints below describe the status when they were written.
+
+
 ## 28 Dec 2026 clarification recovery checkpoint
 
 Local verification for this change passed on 28 Dec 2026. `npm run check` passed, `npm test` passed 20/20, and `npm run test:browser` reported `Receipt and probes passed`. The browser test used mocked intent responses and isolated synthetic PostgreSQL. GitHub CI for this new commit has not run, and Render remains on `9c34182`.
