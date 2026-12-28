@@ -26,9 +26,13 @@ try {
       200,
     );
   await page.goto(base);
+  const expectedBuild = process.env.RENDER_GIT_COMMIT?.slice(0,12) || process.env.GITHUB_SHA?.slice(0,12) || 'local development';
+  const buildMetadata = (await (await page.request.get(base+'/api/v1/health')).json());
+  assert.equal(buildMetadata.build,expectedBuild);
+  assert.equal(buildMetadata.version,'0.1.0');
   assert.equal(await page.getByText('Built by ZVERZE SOLUTIONS PVT. LTD.').count(),1);
   assert.ok((await page.locator('.build-info').innerText()).includes('0.1.0'));
-  assert.ok((await page.locator('.build-info').innerText()).includes('local development'));
+  assert.ok((await page.locator('.build-info').innerText()).includes(expectedBuild));
   await page.fill("[name=password]", "pilot-owner-demo");
   await page.getByRole('button',{name:'Show password'}).click();
   assert.equal(await page.locator('[name=password]').getAttribute('type'),'text');
@@ -36,13 +40,15 @@ try {
   assert.equal(await page.locator('[name=password]').getAttribute('type'),'password');
   await page.click("#login button.primary");
   await page.locator('.sidefoot').waitFor();
-  assert.ok((await page.locator('.sidefoot').innerText()).includes('local development'));
+  assert.ok((await page.locator('.sidefoot').innerText()).includes(expectedBuild));
   assert.ok((await page.locator('.side .brand').innerText()).includes('Sri Pilot Electricals'));
   let nextIntent={intent:'prepare_sale',items:[{sku:'LED-9W-A',quantity:'2'},{sku:'WIRE-1.5-A',quantity:'5'}],payment:'upi'};
   await page.route('**/api/v1/assistant/interpret',route=>route.fulfill({json:nextIntent}));
   await page.fill('#command [name=text]','two bulbs, five metres wire, UPI');
   await page.click('#command button');
   await page.locator('[data-cart=LED-9W-A]').waitFor();
+  assert.equal(await page.locator('[data-cart=LED-9W-A]').getAttribute('min'),'1');
+  assert.equal(await page.locator('[data-cart="WIRE-1.5-A"]').getAttribute('min'),'1');
   assert.ok((await page.locator('.bill-panel').innerText()).includes('Draft bill'));
   assert.equal(await page.locator('.bill-row .serial').first().innerText(),'1.');
   assert.equal(await page.locator('.bill-row .serial').last().innerText(),'2.');
@@ -55,6 +61,26 @@ try {
   await page.locator('[data-action=quantity-step][data-sku=LED-9W-A][data-direction=minus]').click();
   assert.equal(await page.locator('[data-cart=LED-9W-A]').inputValue(),'1');
   await page.fill('[data-cart=LED-9W-A]','2');
+  for (const sku of ['LED-9W-A','WIRE-1.5-A']) {
+    const input=page.locator('[data-cart="'+sku+'"]');
+    const previous=await input.inputValue();
+    for (const invalid of ['0','0.5']) {
+      await input.fill(invalid);
+      assert.equal(await page.locator('[data-action=sale-review]').isDisabled(),true);
+      await page.click('[data-action=payment][data-value=upi]');
+      assert.equal(await input.inputValue(),previous);
+    }
+    await input.fill('1');
+    assert.equal(await input.inputValue(),'1');
+    await page.locator('[data-action=quantity-step][data-sku="'+sku+'"][data-direction=minus]').click();
+    assert.equal(await input.inputValue(),'1');
+  }
+  await page.locator('[data-action=quantity-step][data-sku="WIRE-1.5-A"][data-direction=plus]').click();
+  assert.equal(await page.locator('[data-cart="WIRE-1.5-A"]').inputValue(),'1.001');
+  await page.locator('[data-action=quantity-step][data-sku="WIRE-1.5-A"][data-direction=minus]').click();
+  assert.equal(await page.locator('[data-cart="WIRE-1.5-A"]').inputValue(),'1');
+  await page.fill('[data-cart=LED-9W-A]','2');
+  await page.fill('[data-cart="WIRE-1.5-A"]','5');
   await page.setViewportSize({width:390,height:800});
   assert.ok((await page.locator('.bill-panel').boundingBox()).y < (await page.locator('.catalogue-panel').boundingBox()).y);
   await page.setViewportSize({width:1280,height:800});
@@ -158,22 +184,43 @@ try {
     .waitFor();
   assert.equal((await db.daily()).total, 33000);
   assert.ok((await page.locator('.receipt').innerText()).includes('Bill number: SP-'));
+  await db.tx(async () => {
+    for (let n=1;n<=105;n++) {
+      const id='history-'+String(n).padStart(3,'0');
+      await db.run('INSERT INTO sales(id,receipt,actor,payment,total,lines,created) VALUES(?,?,?,?,?,?,?)',id,'SP-HIST-'+n,'owner','cash',100,JSON.stringify([{sku:'SYN-'+n,name:'Synthetic fixture',unit:'piece',quantity:1000,price:100,total:100}]),'2026-12-29T00:00:00.000Z');
+    }
+  });
   await page.click('aside [data-page="bill-history"]');
-  await page.locator('.history-row').waitFor();
-  assert.ok((await page.locator('.history-row').innerText()).includes('LED'));
+  await page.locator('.history-row').first().waitFor();
+  await page.waitForFunction(() => document.querySelector('.history-pages')?.textContent.includes('106 bills'));
+  assert.equal(await page.locator('.history-row').count(),20);
+  assert.ok((await page.locator('.history-row').first().innerText()).includes('SP-HIST-105'));
+  await page.click('[data-action=history-page][data-page-number="2"]');
+  await page.waitForFunction(() => document.querySelector('.history-pages')?.textContent.includes('Page 2 of'));
+  assert.ok((await page.locator('.history-row').first().innerText()).includes('SP-HIST-85'));
+  await page.click('[data-action=history-page][data-page-number="1"]');
+  await page.waitForFunction(() => document.querySelector('.history-pages')?.textContent.includes('Page 1 of'));
+  assert.equal(await page.locator('[data-action=history-page][data-page-number="0"]').isDisabled(),true);
   await page.fill('#history-search [name=query]','no-such-bill'); await page.click('#history-search button');
+  await page.waitForFunction(() => document.querySelector('.history-pages')?.textContent.includes('0 bills'));
   assert.equal(await page.locator('.history-row').count(),0);
   await page.fill('#history-search [name=query]','LED'); await page.click('#history-search button');
+  await page.locator('.history-row').first().waitFor();
   assert.equal(await page.locator('.history-row').count(),1);
+  assert.ok((await page.locator('.history-row').first().innerText()).includes('SP-'));
   await page.selectOption('[data-history-filter=payment]','cash');
+  await page.waitForFunction(() => document.querySelector('.history-pages')?.textContent.includes('0 bills'));
   assert.equal(await page.locator('.history-row').count(),0);
-  await page.fill('#history-search [name=query]','SP-'); await page.click('#history-search button');
+  await page.fill('#history-search [name=query]','SP-HIST-105'); await page.click('#history-search button');
+  await page.locator('.history-row').first().waitFor();
   assert.equal(await page.locator('[data-history-filter=payment]').inputValue(),'');
   assert.equal(await page.locator('.history-row').count(),1);
   await page.fill('[data-history-filter=from]','2099-01-01');
+  await page.waitForFunction(() => document.querySelector('.history-pages')?.textContent.includes('0 bills'));
   assert.equal(await page.locator('.history-row').count(),0);
   await page.click('[data-action=clear-history]');
-  assert.equal(await page.locator('.history-row').count(),1);
+  await page.waitForFunction(() => document.querySelector('.history-pages')?.textContent.includes('106 bills'));
+  assert.equal(await page.locator('.history-row').count(),20);
   await page.click('[data-action=view-receipt]');
   await page.getByRole('heading',{name:'Receipt',exact:true}).waitFor();
   await page.click('[data-action=logout]');

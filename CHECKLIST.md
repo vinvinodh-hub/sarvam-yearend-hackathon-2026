@@ -2,15 +2,13 @@
 
 ## Current feature work · 28 Dec 2026
 
-Branch `feature/billing-mobile-voice-history` adds mobile bill ordering, active-bill voice edits, quantity controls, bill history, and sign-in/branding/build details. This work is local to the feature branch; it has not been merged, pushed, or deployed. The Phase 7 release status below is historical for this feature work. Voice/provider tests use mocked responses and an isolated synthetic PostgreSQL database. The existing Singapore pilot has not been changed by this branch.
+`feature/billing-mobile-voice-history` was pushed to GitHub at `d806fe1`. [CI run 52330789751](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52330789751) passed `npm run check` and `npm test` (21/21), then failed `npm run test:browser` because the test expected `local development` while CI correctly supplied `GITHUB_SHA` as the build identifier. The minimum bill quantity and latest-100-only history limitations found in that revision are being fixed on this feature branch. This revision has not been merged into `main` or deployed to Render.
 
-Local verification on 28 Dec 2026: `npm run check` passed; `npm test` passed **21/21** tests on isolated synthetic PostgreSQL; `npm run test:browser` passed in Chrome with mocked assistant responses and synthetic PostgreSQL. Browser coverage includes mobile bill ordering, quantity controls, voice edits, unresolved-item recovery, bill history search/filter reset, sign-in visibility, branding, receipt numbering, and signed-out sales access. No live Sarvam calls or hosted sales were made for this branch. CI has not run for this branch.
+The current work makes every bill quantity at least 1 in the browser, mocked intent handling and server sale validation. The authenticated `/sales` endpoint now searches stored receipt numbers and sale-line names across all confirmed bills, applies date/payment filters in PostgreSQL, and returns stable pages with totals. The browser requests one page at a time. New searches clear prior filters. Local `npm run check` passed; `npm test` passed 23/23 on isolated synthetic PostgreSQL; `npm run test:browser` passed in Chrome with mocked provider responses and 105 synthetic history fixtures. CI verification for these fixes is pending.
 
-Open limitations: bill history currently loads the latest 100 confirmed sales from the existing API; older bills require pagination. Drafts receive no bill number until confirmation. Live voice commands, hosted browser behavior, print, and live Sarvam are unverified for this branch. The earlier backup, provider and operations gates remain open.
+Live Sarvam calls and hosted feature testing have not been performed for this branch. The original Phase 7 release information below is dated historical evidence. Remaining gates include live provider checks, invoice-inclusive recovery, managed backup retention, runtime security review and monitoring.
 
-Next: review this feature branch and run CI after publishing it. Merge and deployment require separate instructions. Add paginated bill history before relying on searches beyond the latest 100 bills.
-
-# Phase 7 checklist
+## Historical Phase 7 checklist
 
 ### Verified release checkpoint · 28 Dec 2026
 

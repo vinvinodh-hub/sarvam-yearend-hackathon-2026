@@ -92,8 +92,12 @@ test("API authentication, role checks, confirmation and AI fallback", async () =
   assert.equal(r.data.total, 33000);
   assert.deepEqual((await confirm()).data, r.data);
   const history = await call("/sales", "GET", undefined, h);
-  assert.equal(history.data[0].receipt, r.data.receipt);
-  assert.equal(history.data[0].lines[0].name, "9W LED bulb");
+  assert.equal(history.data.items[0].receipt, r.data.receipt);
+  assert.equal(history.data.items[0].lines[0].name, "9W LED bulb");
+  assert.equal(history.data.total,1);
+  assert.equal(history.data.hasNext,false);
+  assert.equal((await call('/sales?query=9W%20LED', 'GET', undefined, h)).data.total,1);
+  assert.equal((await call('/sales?page=0', 'GET', undefined, h)).status,422);
   assert.equal((await call("/sales/" + r.data.id + "/receipt", "GET", undefined, h)).data.receipt, r.data.receipt);
   assert.equal(
     (await call("/reports/daily", "GET", undefined, h)).data.total,

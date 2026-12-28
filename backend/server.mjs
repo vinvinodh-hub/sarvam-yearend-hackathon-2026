@@ -213,7 +213,14 @@ export async function handler(req, res) {
     if (route === "/reports/daily" && m === "GET")
       return reply(await store.daily());
     if (route === "/sales" && m === "GET")
-      return reply(await store.listSales());
+      return reply(await store.salesPage({
+        query: u.searchParams.get("query") || "",
+        from: u.searchParams.get("from") || "",
+        to: u.searchParams.get("to") || "",
+        payment: u.searchParams.get("payment") || "",
+        page: Number(u.searchParams.get("page") || 1),
+        pageSize: Number(u.searchParams.get("page_size") || 20),
+      }));
     if (route === "/sales/drafts" && m === "POST") {
       const b = await json(req);
       return reply(await store.saleDraft(actor, b.items, b.payment));

@@ -22,6 +22,7 @@ const state = {
   orders: [],
   sales: [],
   history: [],
+  historyMeta: {page:1,pageSize:20,total:0,totalPages:0,hasPrevious:false,hasNext:false},
   historyQuery: "",
   historyDateFrom: "",
   historyDateTo: "",
@@ -32,6 +33,7 @@ const state = {
   invoices: [],
   summary: {},
   cart: new Map(),
+  invalidCart: new Set(),
   payment: null,
   clarification: null,
   draft: null,
@@ -111,7 +113,7 @@ async function action(fn) {
   }
 }
 async function refresh() {
-  [state.products, state.orders, state.summary, state.sales, state.invoices] =
+  const [products, orders, summary, sales, invoices] =
     await Promise.all([
       api("/products"),
       api("/purchase-orders"),
@@ -119,13 +121,14 @@ async function refresh() {
       api("/sales"),
       api("/invoices"),
     ]);
+  state.products=products; state.orders=orders; state.summary=summary; state.sales=sales.items; state.invoices=invoices;
 }
 const product = (sku) => state.products.find((p) => p.sku === sku);
 function validQuantity(p, value) {
   const text = String(value ?? "");
   return (
     /^\d{1,5}(?:\.\d{1,3})?$/.test(text) &&
-    Number(text) > 0 &&
+    Number(text) >= 1 &&
     (p?.unit !== "piece" || Number.isInteger(Number(text)))
   );
 }
@@ -141,6 +144,7 @@ function addToCart(sku, quantity) {
 function cartReady() {
   return (
     state.cart.size > 0 &&
+    state.invalidCart.size === 0 &&
     !state.clarification?.unresolved.length &&
     !state.clarification?.unmatched?.length &&
     ["cash", "upi"].includes(state.payment) &&
@@ -216,6 +220,7 @@ function staticPreview() {
   return '<main class="login"><section class="panel"><div class="brand"><span class="brandmark">✦</span><div>Shop Pilot AI</div></div><h1>Frontend preview</h1><p class="sub">The Shop Pilot interface is live.</p><div class="notice" role="status">The backend is not deployed yet. Sign-in, shop data, billing, AI, and invoice uploads are unavailable in this preview.</div><p class="note">This page serves the frontend only. Backend connection will be configured later.</p></section></main>';
 }
 function render() {
+  state.invalidCart.clear();
   document.documentElement.lang = state.lang === "ta" ? "ta" : "en";
   if (!state.user) {
     app.innerHTML = state.backendAvailable ? login() : staticPreview();
@@ -501,7 +506,7 @@ function billing() {
               '" data-direction="minus" aria-label="Decrease quantity for ' +
               esc(p.name) +
               '" title="Decrease quantity">−</button><input type="number" min="' +
-              (p.unit === "piece" ? "1" : "0.001") +
+              "1" +
               '" step="' +
               (p.unit === "piece" ? "1" : "0.001") +
               '" value="' +
@@ -579,19 +584,7 @@ function productResults(query) {
   );
 }
 function billHistory() {
-  const q = state.historyQuery.trim().toLocaleLowerCase();
-  const localDate = (created) => new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(created));
-  const found = state.history.filter(
-    (s) =>
-      (!q ||
-        [s.receipt, ...s.lines.map((l) => l.name)]
-          .join(" ")
-          .toLocaleLowerCase()
-          .includes(q)) &&
-      (!state.historyPayment || s.payment === state.historyPayment) &&
-      (!state.historyDateFrom || localDate(s.created) >= state.historyDateFrom) &&
-      (!state.historyDateTo || localDate(s.created) <= state.historyDateTo),
-  );
+  const found = state.history;
   return (
     title("Bill history", "Search confirmed bills and review their receipts.") +
     '<div class="panel stack"><form id="history-search" class="search"><input name="query" type="search" aria-label="Search by bill number or item name" placeholder="Bill number or item name" value="' +
@@ -644,19 +637,28 @@ function billHistory() {
               )
               .join("")
           : empty("No bills match this search and filters.")) +
-    "</div></div>"
+    '</div><div class="history-pages"><span>Page ' + state.historyMeta.page + ' of ' + Math.max(1,state.historyMeta.totalPages) + ' · ' + state.historyMeta.total + ' bills</span><button type="button" data-action="history-page" data-page-number="' + (state.historyMeta.page-1) + '" ' + (state.historyMeta.hasPrevious && !state.historyLoading ? '' : 'disabled') + '>Previous</button><button type="button" data-action="history-page" data-page-number="' + (state.historyMeta.page+1) + '" ' + (state.historyMeta.hasNext && !state.historyLoading ? '' : 'disabled') + '>Next</button></div></div>'
   );
 }
-async function loadHistory() {
+let historyRequest = 0;
+async function loadHistory(page=1) {
+  const request = ++historyRequest;
   state.historyLoading = true;
   state.historyError = "";
   render();
   try {
-    state.history = await api("/sales");
+    const params = new URLSearchParams({query:state.historyQuery,from:state.historyDateFrom,to:state.historyDateTo,payment:state.historyPayment,page:String(page),page_size:'20'});
+    const result = await api("/sales?"+params);
+    if (request !== historyRequest) return;
+    state.history = result.items;
+    state.historyMeta = result;
   } catch (e) {
+    if (request !== historyRequest) return;
     state.historyError = e.message;
     state.history = [];
+    state.historyMeta = {page:1,pageSize:20,total:0,totalPages:0,hasPrevious:false,hasNext:false};
   } finally {
+    if (request !== historyRequest) return;
     state.historyLoading = false;
     render();
   }
@@ -1367,7 +1369,12 @@ app.addEventListener("click", (e) => {
     state.historyDateFrom = "";
     state.historyDateTo = "";
     state.historyPayment = "";
-    render();
+    loadHistory(1);
+    return;
+  }
+  if (a === "history-page") {
+    const page = Number(d.pageNumber);
+    if (Number.isInteger(page) && page > 0 && !state.historyLoading) loadHistory(page);
     return;
   }
   if (a === "language") {
@@ -1597,16 +1604,16 @@ app.addEventListener("input", (e) => {
       document.querySelector("#inventory-filter").value,
     );
   if (x.dataset.cart) {
-    state.cart.set(x.dataset.cart, x.value);
+    const valid = validQuantity(product(x.dataset.cart), x.value);
+    if (valid) { state.cart.set(x.dataset.cart, x.value); state.invalidCart.delete(x.dataset.cart); }
+    else state.invalidCart.add(x.dataset.cart);
     x.setCustomValidity(
-      validQuantity(product(x.dataset.cart), x.value)
+      valid
         ? ""
-        : "Enter a valid positive quantity.",
+        : "Enter at least 1 with the correct unit precision.",
     );
     const p = product(x.dataset.cart);
-    x.closest(".row").querySelector(".right strong").textContent = money(
-      Number(x.value) * p.price,
-    );
+    x.closest(".row").querySelector(".right strong").textContent = valid ? money(Number(x.value) * p.price) : "—";
     document.querySelector(".cart-total span:last-child").textContent = money(
       [...state.cart].reduce(
         (sum, [sku, q]) => sum + Math.round(Number(q) * product(sku).price),
@@ -1617,16 +1624,17 @@ app.addEventListener("input", (e) => {
   }
   if (x.dataset.receive) state.received.set(x.dataset.receive, x.value);
   if (x.dataset.poQty) state.poCart.set(x.dataset.poQty, x.value);
-  if (x.dataset.historyFilter) {
-    if (x.dataset.historyFilter === "from") state.historyDateFrom = x.value;
-    if (x.dataset.historyFilter === "to") state.historyDateTo = x.value;
-    if (x.dataset.historyFilter === "payment") state.historyPayment = x.value;
-    render();
-  }
   if (x.id === "invoice-number") state.invoiceNumber = x.value;
 });
 app.addEventListener("change", (e) => {
   const x = e.target;
+  if (x.dataset.historyFilter) {
+    if (x.dataset.historyFilter === "from") state.historyDateFrom = x.value;
+    if (x.dataset.historyFilter === "to") state.historyDateTo = x.value;
+    if (x.dataset.historyFilter === "payment") state.historyPayment = x.value;
+    loadHistory(1);
+    return;
+  }
   if (x.id === "receive-po") {
     state.po = x.value;
     state.received.clear();
@@ -1677,7 +1685,7 @@ app.addEventListener("submit", (e) => {
       state.historyDateFrom = "";
       state.historyDateTo = "";
       state.historyPayment = "";
-      render();
+      loadHistory(1);
     } else if (f.id === "command") {
       await assist(data.text);
     } else if (f.id === "adjust-form") {

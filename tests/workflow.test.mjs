@@ -111,16 +111,17 @@ test("isolated HTTP workflow: billing, fractional stock, purchase order, invoice
     oh,
   );
   assert.equal(created.status, 200);
+  assert.equal((await call("/sales/drafts", "POST", {items:[{sku:"FRACT-0.01",quantity:"0.125",unit:"metre"}],payment:"cash"}, sh)).status, 422);
   const fractional = await call(
     "/sales/drafts",
     "POST",
     {
-      items: [{ sku: "FRACT-0.01", quantity: "0.125", unit: "metre" }],
+      items: [{ sku: "FRACT-0.01", quantity: "1.125", unit: "metre" }],
       payment: "cash",
     },
     sh,
   );
-  assert.equal(fractional.data.total, 250);
+  assert.equal(fractional.data.total, 2250);
   assert.equal(
     (await call("/products?query=FRACT-0.01", "GET", undefined, sh)).data[0]
       .stock,
@@ -132,11 +133,11 @@ test("isolated HTTP workflow: billing, fractional stock, purchase order, invoice
     { draft_version: 1 },
     { ...sh, "idempotency-key": key(1) },
   );
-  assert.equal(fractionalSale.data.total, 250);
+  assert.equal(fractionalSale.data.total, 2250);
   assert.equal(
     (await call("/products?query=FRACT-0.01", "GET", undefined, sh)).data[0]
       .stock,
-    4875,
+    3875,
   );
 
   const sale = await call(
@@ -193,7 +194,7 @@ test("isolated HTTP workflow: billing, fractional stock, purchase order, invoice
   );
   assert.equal(
     (await call("/reports/daily", "GET", undefined, sh)).data.total,
-    33250,
+    35250,
   );
 
   const stale = await call(

@@ -558,6 +558,8 @@ export class Store extends Database {
     for (const x of items) {
       const p = await this.product(x.sku),
         q = unitQty(x.quantity, p);
+      if (mode === "sale" && q < 1000)
+        fail(422, "Bill quantities must be at least 1.");
       if (x.unit && x.unit !== p.unit) fail(422, "Unit mismatch for " + p.sku);
       const prev = map.get(p.sku);
       const price = mode === "sale" ? p.price : p.cost;
@@ -660,6 +662,8 @@ export class Store extends Database {
           receipt = "SP-" + saleId.slice(0, 8).toUpperCase(),
           created = now();
         for (const l of d.lines) {
+          if (l.quantity < 1000)
+            fail(422, "Bill quantities must be at least 1.");
           if ((await this.product(l.sku)).price !== l.price)
             fail(409, "Price changed. Review cart again.");
           await this.stock(l.sku, -l.quantity, "sale", saleId, actor);
@@ -686,9 +690,25 @@ export class Store extends Database {
   }
   async listSales() {
     const sales = await this.all(
-      "SELECT id,receipt,payment,total,created,lines FROM sales ORDER BY created DESC LIMIT 100",
+      "SELECT id,receipt,payment,total,created,lines FROM sales ORDER BY created DESC,id DESC",
     );
     return sales.map((sale) => ({ ...sale, lines: unpack(sale.lines) }));
+  }
+  async salesPage({ query = "", from = "", to = "", payment = "", page = 1, pageSize = 20 } = {}) {
+    const dateValid = (value) => !value || (/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value);
+    if (typeof query !== "string" || query.length > 120 || typeof from !== "string" || typeof to !== "string" || !dateValid(from) || !dateValid(to) || (from && to && from > to) || !["", "cash", "upi"].includes(payment) || !Number.isInteger(page) || page < 1 || page > 999999 || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 50) fail(422, "Invalid bill-history search or page.");
+    const where = [], values = [];
+    if (query.trim()) {
+      where.push("(strpos(lower(s.receipt),lower(?))>0 OR EXISTS (SELECT 1 FROM jsonb_array_elements(s.lines::jsonb) AS line WHERE strpos(lower(line->>'name'),lower(?))>0))");
+      values.push(query.trim(), query.trim());
+    }
+    if (from) { where.push("(s.created::timestamptz AT TIME ZONE 'Asia/Kolkata')::date>=?::date"); values.push(from); }
+    if (to) { where.push("(s.created::timestamptz AT TIME ZONE 'Asia/Kolkata')::date<=?::date"); values.push(to); }
+    if (payment) { where.push("s.payment=?"); values.push(payment); }
+    const predicate = where.length ? " WHERE " + where.join(" AND ") : "";
+    const total = (await this.get("SELECT count(*)::int AS total FROM sales s" + predicate, ...values)).total;
+    const rows = await this.all("SELECT s.id,s.receipt,s.payment,s.total,s.created,s.lines FROM sales s" + predicate + " ORDER BY s.created DESC,s.id DESC LIMIT ? OFFSET ?", ...values, pageSize, (page - 1) * pageSize);
+    return {items:rows.map(s=>({...s,lines:unpack(s.lines)})),page,pageSize,total,totalPages:Math.ceil(total/pageSize),hasPrevious:page>1,hasNext:page*pageSize<total};
   }
   async adjustDraft(actor, sku, quantity, reason) {
     const p = await this.product(sku);

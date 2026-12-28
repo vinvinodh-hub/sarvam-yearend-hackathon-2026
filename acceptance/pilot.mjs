@@ -62,7 +62,7 @@ export async function pilot(store, base, register) {
       key,
     );
     const sales = await call("owner", "/sales");
-    assert.equal(sales.length, prior ? 1 : 0);
+    assert.equal(sales.items.length, prior ? 1 : 0);
     assert.equal((await store.get("SELECT count(*) AS n FROM invoices")).n, 0);
     assert.equal((await call("owner", "/purchase-orders")).length, 0);
     const current = await call("owner", "/products");
@@ -121,7 +121,7 @@ export async function pilot(store, base, register) {
     const receipt = await call("staff", "/sales/" + sale.id + "/receipt");
     exact(receipt);
     assert.equal(receipt.receipt, sale.receipt);
-    assert.equal((await call("owner", "/sales")).length, 1);
+    assert.equal((await call("owner", "/sales")).items.length, 1);
     const stock = await call("staff", "/products");
     assert.equal(stock.find((p) => p.sku === items[0].sku).stock, 6000);
     assert.equal(stock.find((p) => p.sku === items[1].sku).stock, 95000);

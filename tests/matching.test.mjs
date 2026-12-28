@@ -46,6 +46,18 @@ test('mocked active-bill edits resolve catalogue safely without creating drafts 
   assert.ok((await interpret('remove lighting',store,'owner')).unresolved[0].options.length>1);
   response={intent:'edit_sale',action:'set_quantity',items:[{query:'LED-12W',quantity:'0',unit:'piece'}]};
   assert.equal((await interpret('set quantity zero',store,'owner')).unresolved[0].quantity,null);
+  for (const action of ['add','set_quantity']) for (const quantity of ['0','0.5','1']) {
+   response={intent:'edit_sale',action,items:[{query:'WIRE-1.5-A',quantity,unit:'metre'}]};
+   const result=await interpret(action+' wire',store,'owner');
+   if (quantity==='1') assert.equal(result.items[0].quantity,'1');
+   else assert.equal(result.unresolved[0].quantity,null);
+  }
+  for (const quantity of ['0','0.5','1']) {
+   response={intent:'prepare_sale',items:[{query:'WIRE-1.5-A',quantity,unit:'metre'}],payment_method:'upi'};
+   const result=await interpret('bill wire',store,'owner');
+   if (quantity==='1') assert.equal(result.items[0].quantity,'1');
+   else assert.equal(result.unresolved[0].quantity,null);
+  }
   response={intent:'clarify',items:[{query:'unknown bulb',quantity:null,unit:'piece'}]};
   assert.equal((await interpret('unclear bulb',store,'owner')).unresolved[0].phrase,'unknown bulb');
   assert.equal((await store.product('LED-12W')).stock,25000);
