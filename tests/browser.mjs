@@ -28,6 +28,17 @@ try {
       200,
     );
   await page.goto(base);
+  const languageCodes=['bn','en','gu','hi','kn','ml','mr','od','pa','ta','te'];
+  assert.deepEqual(await page.locator('[data-language] option').evaluateAll(nodes=>nodes.map(n=>n.value)),languageCodes);
+  await page.locator('[data-language]').selectOption('hi');
+  assert.equal(await page.locator('html').getAttribute('lang'),'hi');
+  await page.reload();
+  assert.equal(await page.locator('[data-language]').inputValue(),'hi');
+  await page.locator('[data-language]').focus();
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('[data-language]').inputValue(),'en');
   const buildMetadata = (await (await page.request.get(base+'/api/v1/health')).json());
   assert.equal(buildMetadata.build,packageInfo.build);
   assert.ok(Number.isSafeInteger(buildMetadata.build) && buildMetadata.build > 0);

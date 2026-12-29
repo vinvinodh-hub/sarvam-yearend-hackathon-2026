@@ -13,11 +13,23 @@ const money = (v) =>
   );
 const quant = (q) =>
   Number(q / 1000).toLocaleString("en-IN", { maximumFractionDigits: 3 });
+const languages = [
+  ["bn", "Bengali", "bn-IN"], ["en", "English (India)", "en-IN"],
+  ["gu", "Gujarati", "gu-IN"], ["hi", "Hindi", "hi-IN"],
+  ["kn", "Kannada", "kn-IN"], ["ml", "Malayalam", "ml-IN"],
+  ["mr", "Marathi", "mr-IN"], ["od", "Odia", "od-IN"],
+  ["pa", "Punjabi", "pa-IN"], ["ta", "Tamil", "ta-IN"],
+  ["te", "Telugu", "te-IN"],
+];
+const storedLanguage = localStorage.getItem("pilot-language");
+const initialLanguage = languages.some(([code]) => code === storedLanguage) ? storedLanguage : "en";
+const languageCode = () => languages.find(([code]) => code === state.lang)[2];
+const languageSelect = () => '<label class="language-select">Language <select data-language aria-label="Interface and voice language">' + languages.map(([code, name, api]) => '<option value="' + code + '" ' + (state.lang === code ? 'selected' : '') + '>' + name + ' (' + api + ')</option>').join('') + '</select>' + (['en','ta'].includes(state.lang) ? '' : '<small>Some interface text remains in English.</small>') + '</label>';
 const state = {
   backendAvailable: false,
   user: null,
   page: "home",
-  lang: localStorage.getItem("pilot-language") || "en",
+  lang: initialLanguage,
   products: [],
   orders: [],
   sales: [],
@@ -212,7 +224,7 @@ function login() {
     (state.notice
       ? '<div class="notice error">' + esc(state.notice) + "</div>"
       : "") +
-    '<form id="login"><label>Account<select name="username"><option value="owner">Owner</option><option value="staff">Staff</option></select></label><label>Password<span class="password-field"><input id="login-password" type="password" name="password" required autocomplete="current-password"><button type="button" class="password-toggle" data-action="toggle-password" aria-label="Show password" aria-controls="login-password" aria-pressed="false" title="Show password">' + passwordEye + '</button></span></label><button class="primary">Sign in</button></form><p class="build-info login-build">' + buildInfo() + '</p></div>' + loginFooter() + '</main>'
+    languageSelect() + '<form id="login"><label>Account<select name="username"><option value="owner">Owner</option><option value="staff">Staff</option></select></label><label>Password<span class="password-field"><input id="login-password" type="password" name="password" required autocomplete="current-password"><button type="button" class="password-toggle" data-action="toggle-password" aria-label="Show password" aria-controls="login-password" aria-pressed="false" title="Show password">' + passwordEye + '</button></span></label><button class="primary">Sign in</button></form><p class="build-info login-build">' + buildInfo() + '</p></div>' + loginFooter() + '</main>'
   );
 }
 function staticPreview() {
@@ -220,7 +232,7 @@ function staticPreview() {
 }
 function render() {
   state.invalidCart.clear();
-  document.documentElement.lang = state.lang === "ta" ? "ta" : "en";
+  document.documentElement.lang = state.lang;
   if (!state.user) {
     app.innerHTML = state.backendAvailable ? login() : staticPreview();
     return;
@@ -246,7 +258,7 @@ function render() {
     ) +
     '<button data-action="language">' +
     (state.lang === "en" ? "தமிழ்" : "English") +
-    '</button><span class="role">' +
+    '</button>' + languageSelect() + '<span class="role">' +
     esc(state.user.role) +
     "</span>" +
     button("Sign out", "logout") +
@@ -378,7 +390,7 @@ function voiceWidget() {
     '</button><div class="voice-body"><h2>' +
     t("How can I help?") +
     "</h2><p>" +
-    t("Speak or type your request in Tamil or English.") +
+    (state.lang === "en" || state.lang === "ta" ? t("Speak or type your request in Tamil or English.") : "Speak or type in the selected language; product names still need catalogue matches.") +
     '</p><form id="command"><input name="text" aria-label="AI command" placeholder="2 LED bulbs, 5 metres of 1.5 wire, UPI" required><button class="primary">' +
     t("Ask Pilot") +
     "</button></form></div></div>"
@@ -1148,7 +1160,7 @@ function finishClarification() {
   state.clarification = null;
 }
 async function assist(text) {
-  const result = await api("/assistant/interpret", "POST", { text });
+  const result = await api("/assistant/interpret", "POST", { text, language: languageCode() });
   if (result.intent === "edit_sale") {
     if (result.action === "change_payment") state.payment = result.payment;
     else {
@@ -1244,7 +1256,7 @@ async function record() {
       render();
       const r = await api(
         "/voice/transcribe?language=" +
-          (state.lang === "ta" ? "ta-IN" : "en-IN"),
+          encodeURIComponent(languageCode()),
         "POST",
         blob,
         { "Content-Type": blob.type },
@@ -1564,12 +1576,13 @@ app.addEventListener("click", (e) => {
         go("receipt");
         break;
       case "speak": {
+        if (!["en", "ta"].includes(state.lang)) throw Error("Spoken confirmation text is not yet translated for this language. Use the visible receipt.");
         const r = await api("/voice/speak", "POST", {
           text:
             state.lang === "ta"
               ? "விற்பனை பதிவு செய்யப்பட்டது. நன்றி."
               : "Sale recorded successfully. Thank you.",
-          language: state.lang === "ta" ? "ta-IN" : "en-IN",
+          language: languageCode(),
         });
         if (!r.audios?.[0]) throw Error("No audio returned.");
         await new Audio("data:audio/wav;base64," + r.audios[0]).play();
@@ -1629,6 +1642,14 @@ app.addEventListener("input", (e) => {
 });
 app.addEventListener("change", (e) => {
   const x = e.target;
+  if (x.dataset.language !== undefined) {
+    if (languages.some(([code]) => code === x.value)) {
+      state.lang = x.value;
+      localStorage.setItem("pilot-language", state.lang);
+      render();
+    }
+    return;
+  }
   if (x.dataset.historyFilter) {
     if (x.dataset.historyFilter === "from") state.historyDateFrom = x.value;
     if (x.dataset.historyFilter === "to") state.historyDateTo = x.value;

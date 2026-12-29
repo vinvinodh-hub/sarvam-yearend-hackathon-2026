@@ -1,5 +1,13 @@
 # Shop Pilot AI test results
 
+## Multilingual work in progress · local feature branch
+
+`feature/multilingual-app-support` adds an accessible persisted selector for the 11 documented shared Saaras/Bulbul/105B languages and propagates the chosen code to mocked Saaras, Bulbul and intent requests. The [capability matrix and phased plan](multilingual-plan.md) separates provider documentation from app acceptance. Existing English and partial Tamil UI remain; the other nine UI languages currently fall back to English until reviewed translations and catalogue aliases are supplied. Spoken confirmation is unavailable for those nine until its text is translated. No live provider calls or deployment were made for this work. The release status below remains historical for the deployed `main` build.
+
+Mocked request construction: `node --test tests/languages.test.mjs` passed 1/1, covering all 11 codes for STT, TTS and 105B prompt context plus invalid-code rejection. `npm run check` passed. Full PostgreSQL and browser results are recorded after attempting those suites; no live model quality is inferred from mocks.
+
+Local full-suite attempt: `npm test` reported 2 passes and 21 failures because embedded PostgreSQL could not create shared-memory segments (`No space left on device`). `npm run test:browser` stopped at the same initialization error before opening the app. `git diff --check` passed. The new browser selector assertions and existing retail flows remain unverified locally; CI results for this new branch were not available at local verification time.
+
 ## Current main release · 29 Dec 2026
 
 [PR #3](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/3) merged the application changes at `a3e3a40a7340e6b332d03b5987938aa1a2073097`. [PR #4](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/4) changed documentation only; its merge commit `ff57975d7161875302a6e9d3ef1393ba1a86f35b` was the verified release baseline before this documentation update. [GitHub Actions run 52505476189](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52505476189) succeeded on `ff57975`. The application source and version 0.1.0 / numeric build 36 remain from the PR #3 release.
