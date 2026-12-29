@@ -206,7 +206,7 @@ try {
   const stockBeforeReceipt = (await db.product('LED-9W-A')).stock;
   await page.click('aside [data-page="orders"]');
   await page.click('[data-action="new-po"]');
-  assert.match(await page.locator('#po-form').innerText(), /owner must approve.*mark it ordered/i);
+  assert.match(await page.locator('.modal').innerText(), /owner must approve.*mark it ordered/i);
   await page.selectOption('#supplier', {label:'Bright Electricals'});
   await page.fill('[data-po-qty="LED-9W-A"]', '3');
   await page.click('#po-form button.primary');
