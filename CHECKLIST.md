@@ -1,22 +1,15 @@
 # Shop Pilot AI checklist
 
-## Procurement confirmation gate · 29 Dec 2026
 
-- [x] Clarify draft, owner approval, supplier ordering and reviewed receipt confirmation in the UI.
-- [x] Require an ordered PO and valid accepted quantity for receipt review; add synthetic browser regression coverage.
-- [x] Local `npm run check` passed.
-- [x] Push CI `52579438165` and PR CI `52579443321` passed on `e14d7df`; local full suites remained blocked by embedded PostgreSQL shared-memory exhaustion.
-- [x] Render reports feature deployment `dep-dcpvasks728c73dd4ebg` live on `e14d7df`; read-only health returned build 47.
-- [x] PR #5 targets `main` and remains open and unmerged.
-- [ ] Review PR, merge without squash, deploy merged `main` and verify hosted behavior.
+## Current main release · 30 Dec 2026
 
-### Historical feature deployment
-
-The earlier manual feature deployment `dep-dcpv16eq1p3s73ccdjhg` ran `9e94d60` with build 36; Render now marks it deactivated. Build 47 was stamped in source commit `1e19646`.
-
-## Multilingual work in progress · local feature branch
-
-`feature/multilingual-app-support` adds an accessible persisted selector for the 11 documented shared Saaras/Bulbul/105B languages and propagates the chosen code to mocked Saaras, Bulbul and intent requests. The [capability matrix and phased plan](docs/multilingual-plan.md) separates provider documentation from app acceptance. Existing English and partial Tamil UI remain; the other nine UI languages currently fall back to English until reviewed translations and catalogue aliases are supplied. Spoken confirmation is unavailable for those nine until its text is translated. No live provider calls were made for this work; the later manual feature deployment is recorded above. The release status below remains historical for the deployed `main` build.
+- [x] Procurement order and receiving confirmation flow merged in PR #5 with commit `4912fb587d6d7944939a57cd1db4c5039b1f5851`.
+- [x] Multilingual request support and its documented limitations included in the release.
+- [x] GitHub Actions passed on the merged main commit (run 52583286834); PR-head push/PR runs 52582159929 and 52582171459 passed.
+- [x] Render deployment `dep-dcpvpc08v5cc73fddoug` reports live on the exact main merge commit; version 0.1.0, build 47.
+- [x] README cleaned up; the previous README is preserved at [README-before-cleanup-2026-12-30.md](README-before-cleanup-2026-12-30.md).
+- [ ] Manually verify the hackathon demo on the live app and record any provider or receiving limitations. No live Sarvam call or hosted procurement transaction is claimed here.
+- [ ] Continue optional follow-up: native-speaker interface review, live model validation, and backup/restore work.
 
 ## Historical main release · earlier 29 Dec 2026
 
