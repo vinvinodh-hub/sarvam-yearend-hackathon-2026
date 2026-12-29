@@ -68,7 +68,7 @@ test("Sarvam adapters construct real provider requests and enforce read/confirm 
       "two 9W LED bulbs",
     );
     const d = await ai.interpret("two 9W LED bulbs UPI", store, "owner");
-    assert.equal(d.draft.total, 24000);
+    assert.deepEqual(d.items, [{sku:"LED-9W-A",quantity:"2",unit:"piece"}]);
     assert.equal((await store.product("LED-9W-A")).stock, 8000);
     assert.equal((await store.listSales()).length, 0);
     const job = await ai.extractInvoice(

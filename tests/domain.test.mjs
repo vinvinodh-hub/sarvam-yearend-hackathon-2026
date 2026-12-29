@@ -212,3 +212,20 @@ test("persistent database survives restart; authentication and expiry session", 
     await await s.close();
   }
 });
+
+test('sale drafts require at least one unit while preserving measured precision', () =>
+  withStore(async (s) => {
+    for (const sku of ['LED-9W-A', 'WIRE-1.5-A']) {
+      for (const quantity of ['0', '0.5', '0.999'])
+        await assert.rejects(s.saleDraft('owner', [{sku,quantity}], 'cash'), (e) => e.status === 422);
+      const one = await s.saleDraft('owner', [{sku,quantity:'1'}], 'cash');
+      assert.equal(one.lines[0].quantity, 1000);
+    }
+    const measured = await s.saleDraft('owner', [{sku:'WIRE-1.5-A',quantity:'1.001'}], 'cash');
+    assert.equal(measured.lines[0].quantity, 1001);
+    assert.equal((await s.get("SELECT count(*) n FROM drafts")).n, 3);
+    const legacy = await s.prepare('sale','owner',{lines:[{sku:'LED-9W-A',name:'9W LED bulb',unit:'piece',quantity:500,price:12000,total:6000}],payment:'cash',total:6000});
+    await assert.rejects(s.saleConfirm('owner',legacy.id,1,'legacy-minimum-test'),e=>e.status===422);
+    assert.equal((await s.product('LED-9W-A')).stock,8000);
+    assert.equal((await s.product('WIRE-1.5-A')).stock, 100000);
+  }));

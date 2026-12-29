@@ -3,8 +3,10 @@ import { readFileSync, existsSync } from "node:fs";
 import { resolve, extname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID, createHash } from "node:crypto";
+import { createRequire } from "node:module";
 import { Store, DomainError } from "./domain.mjs";
 import * as ai from "./sarvam.mjs";
+const { version, build } = createRequire(import.meta.url)("../package.json");
 const root = fileURLToPath(new URL("../frontend/", import.meta.url));
 const production =
   process.env.APP_ENV === "production" ||
@@ -153,6 +155,8 @@ export async function handler(req, res) {
         status: "ok",
         aiConfigured: !!process.env.SARVAM_API_KEY,
         mode: production ? "production" : "demo",
+        version,
+        build,
       });
     if (route === "/auth/login" && m === "POST") {
       limit("login:" + req.socket.remoteAddress, 8);
@@ -209,7 +213,14 @@ export async function handler(req, res) {
     if (route === "/reports/daily" && m === "GET")
       return reply(await store.daily());
     if (route === "/sales" && m === "GET")
-      return reply(await store.listSales());
+      return reply(await store.salesPage({
+        query: u.searchParams.get("query") || "",
+        from: u.searchParams.get("from") || "",
+        to: u.searchParams.get("to") || "",
+        payment: u.searchParams.get("payment") || "",
+        page: Number(u.searchParams.get("page") || 1),
+        pageSize: Number(u.searchParams.get("page_size") || 20),
+      }));
     if (route === "/sales/drafts" && m === "POST") {
       const b = await json(req);
       return reply(await store.saleDraft(actor, b.items, b.payment));

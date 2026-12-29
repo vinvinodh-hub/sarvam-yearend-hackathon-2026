@@ -1,5 +1,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const packageInfo = createRequire(import.meta.url)("../package.json");
 import { temporaryStore } from "./temporary.mjs";
 const testDb = await temporaryStore();
 process.env.DATABASE_URL = testDb.url;
@@ -44,6 +46,10 @@ async function call(path, method = "GET", body, headers = {}) {
   return res;
 }
 test("API authentication, role checks, confirmation and AI fallback", async () => {
+  const health = await call("/health");
+  assert.equal(health.data.version, packageInfo.version);
+  assert.equal(health.data.build, packageInfo.build);
+  assert.ok(Number.isSafeInteger(health.data.build));
   assert.equal((await call("/products")).status, 401);
   const staff = await call("/auth/login", "POST", {
     username: "staff",
@@ -91,6 +97,14 @@ test("API authentication, role checks, confirmation and AI fallback", async () =
   assert.equal(r.status, 200);
   assert.equal(r.data.total, 33000);
   assert.deepEqual((await confirm()).data, r.data);
+  const history = await call("/sales", "GET", undefined, h);
+  assert.equal(history.data.items[0].receipt, r.data.receipt);
+  assert.equal(history.data.items[0].lines[0].name, "9W LED bulb");
+  assert.equal(history.data.total,1);
+  assert.equal(history.data.hasNext,false);
+  assert.equal((await call('/sales?query=9W%20LED', 'GET', undefined, h)).data.total,1);
+  assert.equal((await call('/sales?page=0', 'GET', undefined, h)).status,422);
+  assert.equal((await call("/sales/" + r.data.id + "/receipt", "GET", undefined, h)).data.receipt, r.data.receipt);
   assert.equal(
     (await call("/reports/daily", "GET", undefined, h)).data.total,
     33000,
@@ -101,6 +115,7 @@ test("API authentication, role checks, confirmation and AI fallback", async () =
   );
   assert.equal((await call("/auth/logout", "POST", {}, h)).status, 200);
   assert.equal((await call("/products", "GET", undefined, h)).status, 401);
+  assert.equal((await call("/sales", "GET", undefined, h)).status, 401);
 });
 test("owner creates catalogue item; duplicate SKU rejected; unsafe origin rejected", async () => {
   const owner = await call("/auth/login", "POST", {
