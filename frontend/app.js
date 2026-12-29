@@ -1663,9 +1663,11 @@ app.addEventListener("change", (e) => {
   const x = e.target;
   if (x.dataset.language !== undefined) {
     if (languages.some(([code]) => code === x.value)) {
+      const focused = document.activeElement === x;
       state.lang = x.value;
       localStorage.setItem("pilot-language", state.lang);
       render();
+      if (focused) document.querySelector("[data-language]")?.focus();
     }
     return;
   }
