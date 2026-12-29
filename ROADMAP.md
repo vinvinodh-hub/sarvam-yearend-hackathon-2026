@@ -1,12 +1,17 @@
 # Shop Pilot AI roadmap
 
-## Current feature work · 29 Dec 2026
 
-Procurement confirmation is implemented on `feature/multilingual-app-support`, with explicit PO steps, receipt readiness, stock-changing confirmation and synthetic browser coverage. [PR #5](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/5) targets `main` and remains open and unmerged. Push CI [52579438165](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52579438165) and PR CI [52579443321](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52579443321) passed on `e14d7df`; local full tests were blocked by embedded PostgreSQL shared-memory exhaustion. Render reports feature deployment `dep-dcpvasks728c73dd4ebg` live on `e14d7df`, and read-only health reports build 47. Next: PR review, merge without squash, deploy the merged `main` commit and verify it. No hosted procurement transaction or live provider call has been verified for this change.
+## Current main release · 30 Dec 2026
 
-## Multilingual work in progress · local feature branch
+PR [#5](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/5) merged into `main` with merge commit `4912fb587d6d7944939a57cd1db4c5039b1f5851`, preserving the feature commits. The release includes multilingual request support and the procurement confirmation flow. Version `0.1.0`, build `47`.
 
-`feature/multilingual-app-support` adds an accessible persisted selector for the 11 documented shared Saaras/Bulbul/105B languages and propagates the chosen code to mocked Saaras, Bulbul and intent requests. The [capability matrix and phased plan](docs/multilingual-plan.md) separates provider documentation from app acceptance. Existing English and partial Tamil UI remain; the other nine UI languages currently fall back to English until reviewed translations and catalogue aliases are supplied. Spoken confirmation is unavailable for those nine until its text is translated. No live provider calls were made for this work; the later manual feature deployment is recorded above. The release status below remains historical for the deployed `main` build.
+GitHub Actions passed on the merged commit ([main push run 52583286834](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52583286834)); the latest PR-head push and PR runs also passed ([52582159929](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52582159929), [52582171459](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52582171459)). Local PostgreSQL-backed suites were limited by embedded PostgreSQL shared-memory exhaustion; CI ran against isolated synthetic PostgreSQL.
+
+Render reports deployment `dep-dcpvpc08v5cc73fddoug` **live** on the exact merge commit in the existing Singapore service. Render automatic deploy is off. No authenticated hosted procurement transaction or live Sarvam model call was performed for this release.
+
+### Multilingual capability and limits
+
+The language selector supports 11 documented language codes and sends the selected code to Saaras, Bulbul and Sarvam 105B. Provider-request tests are mocked. English and partial Tamil interface text are available; the other nine interface translations and reviewed product aliases are not complete. Live provider quality has not been verified. Document AI extraction is optional and extracted invoice details must be reviewed before receiving goods.
 
 ## Historical main release · earlier 29 Dec 2026
 
