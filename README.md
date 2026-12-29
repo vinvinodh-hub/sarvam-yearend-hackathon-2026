@@ -2,11 +2,11 @@
 
 ## Current main release · 29 Dec 2026
 
-[PR #3](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/3) merged `feature/billing-mobile-voice-history` into `main` with a merge commit, preserving all feature commits. The application merge commit is `a3e3a40a7340e6b332d03b5987938aa1a2073097`. [Push CI 52504258720](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52504258720), [PR CI 52504323907](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52504323907), and [main CI 52504604990](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52504604990) all passed `npm run check`, `npm test` (23 isolated synthetic PostgreSQL tests), and `npm run test:browser` (mocked provider, Chrome). A fresh local test attempt was blocked by host shared-memory exhaustion during embedded PostgreSQL initialization; local syntax checking passed. This report-only follow-up does not change application code.
+[PR #3](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/3) merged the application changes at `a3e3a40a7340e6b332d03b5987938aa1a2073097`. [PR #4](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/4) changed documentation only; its merge commit `ff57975d7161875302a6e9d3ef1393ba1a86f35b` was the verified release baseline before this documentation update. [GitHub Actions run 52505476189](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52505476189) succeeded on `ff57975`. The application source and version 0.1.0 / numeric build 36 remain from the PR #3 release.
 
-The existing [Singapore Render pilot](https://shop-pilot-ai-pg-fqjl.onrender.com) reported deploy `dep-dcpp1f2vcj2c73cbf4mg` for the exact `main` merge commit **live** on 29 Dec 2026. The service remained in Singapore, tracked `main`, and had auto-deploy off. Read-only hosted Chrome checks passed: live, ready, health and sign-in returned 200; anonymous account, product and invoice requests returned 401; no page errors. Health reported version 0.1.0 and numeric build 36. At 360 px width, the login had no horizontal overflow; the footer links and accessible password toggle worked. These checks did not authenticate or exercise hosted billing, history, voice, stock changes or provider calls. The earlier feature deployment of `b6a7436` with build 35 is historical.
+Render's existing [Singapore pilot](https://shop-pilot-ai-pg-fqjl.onrender.com) tracks `main` with auto-deploy off. Render reported the latest deploy `dep-dcpp3r2vcj2c73cblhpg` **live** on `ff57975`. A read-only hosted Chrome check on 29 Dec 2026 returned 200 for live, ready, health and sign-in, and 401 for anonymous account, product and invoice requests. It did not authenticate, change stock, or call Sarvam. The earlier deploy `dep-dcpp1f2vcj2c73cbf4mg` of `a3e3a40` was also verified live on 29 Dec, but is historical.
 
-The release includes mobile billing, billing-page voice entry and bill edits, minimum quantity 1, server-paginated full-history bill search and the login update. Human confirmation, database prices and stock checks remain authoritative. Next gates: authenticated hosted acceptance of billing/history, live Saaras and Document AI validation with separate approval, invoice-inclusive restore, managed backup retention, runtime grants and monitoring. Item-name substring search scans stored sale lines server-side and may need an index at larger scale. No live Sarvam call or hosted sale was made for this release.
+The release covers mobile billing, voice item add/edit, minimum quantity 1, paginated bill-history search and the updated login. For the hackathon submission, authenticated hosted billing/history and live voice/provider behavior still need a manual demo check; no demo video was provided. Keep sale confirmation out of rehearsal. Live Saaras and Document AI validation remain unverified; invoice-inclusive restore and managed backup retention are separate later gates. No hosted sale or live Sarvam call was made for this release.
 
 ## Historical Phase 7 release status
 
@@ -56,7 +56,20 @@ Provider reference links (verified 25 Dec 2026):
 - Document AI Extract: https://docs.sarvam.ai/doc-ai/extract/overview
 - Bulbul REST: https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/rest-api
 
-## Demo sequence
+## Hackathon submission and safe demo
+
+- **App:** https://shop-pilot-ai-pg-fqjl.onrender.com
+- **Code:** https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026
+- **Description:** Shop Pilot AI helps one electrical retailer prepare Tamil or English bills from voice or typed requests. Catalogue prices and stock come from PostgreSQL; a person reviews and confirms every sale. It also shows confirmed bill history with search and filters.
+
+**Demo flow (synthetic catalogue only):** Sign in with an authorized account; on a phone-sized viewport open Billing and show the cart and catalogue order. Add a catalogue item, then use a synthetic voice command to add an item and another to edit its quantity if live AI use is authorized and working. Review the resulting draft and database-derived prices; **stop before Confirm**. Open Bill history and search for an existing bill number or item name, then show pagination and payment/date filters. Do not enter credentials in a recording or create a sale for this rehearsal.
+
+**Video capture outline:** (1) Title, shop problem and app URL; (2) brief authenticated mobile Billing view; (3) voice add/edit and human review boundary; (4) bill-history search; (5) closing note on Tamil/English pilot scope. Record only synthetic data and avoid showing credentials. No demo video is included in this repository; capture and submission are manual steps.
+
+## Optional local full-workflow example
+
+This example confirms a sale on an isolated synthetic instance. The hosted submission rehearsal above stops before confirmation.
+
 1. Sign in as owner. Dashboard counts reflect actual database rows.
 2. Add 2 × 9W LED bulb and 5 m × 1.5 sq.mm copper wire. Select UPI, review, confirm. Receipt total ₹330; stock is now 6 bulbs and 95 m wire.
 3. View stock history and low-stock suggestions. Create a PO for Bright Electricals with 20 bulbs; approve and mark ordered after actual placement.
@@ -84,7 +97,7 @@ Run `npm run test:browser` with Chrome installed. Tests use temporary PostgreSQL
 
 ## Deployment
 
-The canonical [Blueprint](render.yaml) defines the existing paid resources. The [Singapore pilot](https://shop-pilot-ai-pg-fqjl.onrender.com) reports `main` merge commit `a3e3a40` live; this report-only follow-up does not change application code. Automatic sync and service auto-deploy are disabled. The hosted catalogue was entered through the authenticated owner API. Use the generated Render credentials for hosted access. Read the [migration report](POSTGRESQL_MIGRATION_REPORT.md), [deployment checklist](docs/render-deployment-guide.md) and [restore procedure](docs/backup-restore.md) first. Three local live calls verified English draft creation and Tamil speech output. Tamil mixed-language intent returned clarification. The hosted service remains in manual mode.
+The canonical [Blueprint](render.yaml) defines the existing paid resources. The [Singapore pilot](https://shop-pilot-ai-pg-fqjl.onrender.com) reports documentation-only `main` commit `ff57975` live; application code is from PR #3 at `a3e3a40`. Automatic sync and service auto-deploy are disabled. The hosted catalogue was entered through the authenticated owner API. Use the generated Render credentials for hosted access. Read the [migration report](POSTGRESQL_MIGRATION_REPORT.md), [deployment checklist](docs/render-deployment-guide.md) and [restore procedure](docs/backup-restore.md) first. Historical local live calls verified English draft creation and Tamil speech output; Tamil mixed-language intent returned clarification. Hosted key presence does not establish provider availability or successful live voice use.
 
 ## Product clarification
 
