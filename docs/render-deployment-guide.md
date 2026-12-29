@@ -1,4 +1,8 @@
-# Phase 7 current status
+# Render deployment guide
+
+## Current pilot · 29 Dec 2026
+
+The existing Singapore pilot reports feature commit `b6a7436` live with auto-deploy off and service branch still set to `main`. GitHub Actions run 52497830768 passed. Read-only HTTPS live, ready and health checks returned 200; health reports version 0.1.0/build 35; anonymous account, product and invoice requests returned 401. A PR merge and deployment of its resulting `main` commit are pending. No authenticated hosted UI or live Sarvam check was performed for this feature. Preserve the current service, database, secrets, region and backup settings when deploying the merge commit.
 
 ## Current status · 28 Dec 2026
 
@@ -20,4 +24,4 @@ PR [#1](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/1) m
 
 Review runtime database grants separately from migration grants, test owner and staff authorization, rate limits, session expiry, CSRF origin checks and private invoice access. Log request IDs, provider status, latency and failures without speech content, invoice bytes, credentials or personal details. Verify manual billing after AI failures and quota responses. This remains a single-shop pilot with no tenant isolation. Retired free demo and static preview services are not part of the active release path. The Phase 7 feature branch was deployed and verified on the Singapore pilot on 28 Dec 2026.
 
-The no-candidate recovery change is not on Render. Before a future release, review the feature commit, run isolated CI, deploy through the existing pilot workflow, and verify the served browser bundle. No Render setting is changed by this checkpoint.
+Historical note: the no-candidate recovery change was deployed with the Phase 7 release on 28 Dec 2026. The current pilot commit and verification are stated above.
