@@ -28,6 +28,7 @@ try {
       200,
     );
   await page.goto(base);
+  await page.locator('[data-language]').waitFor({timeout:10000});
   const languageCodes=['bn','en','gu','hi','kn','ml','mr','od','pa','ta','te'];
   assert.deepEqual(await page.locator('[data-language] option').evaluateAll(nodes=>nodes.map(n=>n.value)),languageCodes);
   await page.locator('[data-language]').selectOption('hi');
