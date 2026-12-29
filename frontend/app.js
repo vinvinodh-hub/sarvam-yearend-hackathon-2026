@@ -162,6 +162,9 @@ const buildInfo = () =>
   "</span>";
 const credits = () =>
   "<p>Built by ZVERZE SOLUTIONS PVT. LTD.<br>Powered by Sarvam AI</p>";
+const loginFooter = () =>
+  '<footer class="login-footer" aria-label="Credits"><span>Built by <a href="https://www.zverzesolutions.com/">ZVERZE SOLUTIONS PVT. LTD.</a></span><span class="credit-divider" aria-hidden="true"> | </span><span>Powered by <a href="https://www.sarvam.ai/">Sarvam AI</a></span></footer>';
+const passwordEye = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path class="eye-slash" d="M3 3 21 21"/></svg>';
 const billNumber = (sale) =>
   sale?.receipt
     ? "Bill number: " + esc(sale.receipt)
@@ -205,15 +208,11 @@ function navHTML() {
 }
 function login() {
   return (
-    '<div class="login"><div class="panel"><div class="brand"><span class="brandmark">✦</span><div>Shop Pilot AI</div></div><h1>Welcome back</h1><p class="build-info">' +
-    buildInfo() +
-    '</p><p class="sub">Sign in to manage your electrical shop.</p>' +
+    '<main class="login"><div class="panel"><div class="brand"><span class="brandmark">✦</span><div>Shop Pilot AI</div></div><h1>Welcome back</h1><p class="sub">Sign in to manage your electrical shop.</p>' +
     (state.notice
       ? '<div class="notice error">' + esc(state.notice) + "</div>"
       : "") +
-    '<form id="login"><label>Account<select name="username"><option value="owner">Owner</option><option value="staff">Staff</option></select></label><label>Password<span class="password-field"><input type="password" name="password" required autocomplete="current-password"><button type="button" data-action="toggle-password" aria-label="Show password" title="Show password">Show</button></span></label><button class="primary">Sign in</button></form><p class="note">Local synthetic demonstration accounts. Set your own passwords before deployment.</p>' +
-    credits() +
-    "</div></div>"
+    '<form id="login"><label>Account<select name="username"><option value="owner">Owner</option><option value="staff">Staff</option></select></label><label>Password<span class="password-field"><input id="login-password" type="password" name="password" required autocomplete="current-password"><button type="button" class="password-toggle" data-action="toggle-password" aria-label="Show password" aria-controls="login-password" aria-pressed="false" title="Show password">' + passwordEye + '</button></span></label><button class="primary">Sign in</button></form><p class="build-info login-build">' + buildInfo() + '</p></div>' + loginFooter() + '</main>'
   );
 }
 function staticPreview() {
@@ -1341,10 +1340,12 @@ app.addEventListener("click", (e) => {
   if (a === "toggle-password") {
     const input = document.querySelector("#login [name=password]");
     input.type = input.type === "password" ? "text" : "password";
-    b.textContent = input.type === "password" ? "Show" : "Hide";
+    const visible = input.type === "text";
+    b.classList.toggle("is-visible", visible);
+    b.setAttribute("aria-pressed", String(visible));
     b.setAttribute(
       "aria-label",
-      (input.type === "password" ? "Show" : "Hide") + " password",
+      (visible ? "Hide" : "Show") + " password",
     );
     b.title = b.getAttribute("aria-label");
     return;

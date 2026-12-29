@@ -1,5 +1,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const packageInfo = createRequire(import.meta.url)("../package.json");
 import { temporaryStore } from "./temporary.mjs";
 const testDb = await temporaryStore();
 process.env.DATABASE_URL = testDb.url;
@@ -44,6 +46,10 @@ async function call(path, method = "GET", body, headers = {}) {
   return res;
 }
 test("API authentication, role checks, confirmation and AI fallback", async () => {
+  const health = await call("/health");
+  assert.equal(health.data.version, packageInfo.version);
+  assert.equal(health.data.build, packageInfo.build);
+  assert.ok(Number.isSafeInteger(health.data.build));
   assert.equal((await call("/products")).status, 401);
   const staff = await call("/auth/login", "POST", {
     username: "staff",

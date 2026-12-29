@@ -1,5 +1,11 @@
 # Shop Pilot AI test results
 
+## Login screen update · 29 Dec 2026 · local feature branch
+
+The login card now shows version and numeric build below Sign in. Build 35 is stamped in `package.json` from the next Git commit count with `npm run build:stamp`; `/api/v1/health` supplies that same number to the UI. The demo account note is removed. Linked ZVERZE Solutions and Sarvam AI credits sit together in the page footer. The password control is an in-field eye button with changing accessible labels and keyboard activation.
+
+Local verification on `feature/billing-mobile-voice-history`: `npm run check` passed; `npm test` passed 23/23 against isolated synthetic PostgreSQL; `npm run test:browser` passed in Chrome. Browser coverage checks the numeric version/build, footer placement and links, 360 px layout without horizontal overflow, password icon placement and padding, keyboard activation, and the existing sign-in workflow. These are local checks only; this login update has not been merged or deployed.
+
 ## Current feature work · 28 Dec 2026
 
 `feature/billing-mobile-voice-history` is pushed to GitHub. Implementation commit `d34c02e8a17a8284c08eba6054c07f1538a91065` passed [CI run 52334350788](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52334350788) (`npm run check`, `npm test`, and `npm run test:browser`). Local verification also passed: syntax checks, 23/23 isolated synthetic PostgreSQL unit/API tests, and the Chrome browser regression with mocked provider responses and 105 synthetic history fixtures. The feature branch has **not** been merged into `main` or deployed to Render.

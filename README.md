@@ -23,6 +23,10 @@ PR [#1](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/1) m
 
 A single-shop, voice-first retail operations pilot for an electrical shop. The local implementation follows the guide's domain and confirmation model. The hosted pilot has 32 synthetic products and one approved ₹330 UPI example. No payment was collected. The demo sequence below assumes a fresh local catalogue.
 
+## Version and build number
+
+The app version is `version` in `package.json`. The numeric `build` field is generated from the Git commit count. Before committing a change that should have a new build number, run `npm run build:stamp`: it writes the current `git rev-list --count HEAD` plus one, matching the next commit. The server reads both fields from `package.json`, which is included in the Docker image, and sends them to the login page and sidebar through `/api/v1/health`. Re-run the stamp command before each later build commit; no commit hash is displayed as a build number.
+
 ## Run locally
 
 Use Node 22.13+ and PostgreSQL 17. With Docker Compose installed, run these commands from the repository root.

@@ -12,12 +12,26 @@
 .qty-controls button, .icon-remove { min-width: 44px; min-height: 44px; padding: 5px; font-size: 21px; }
 .qty-controls input { width: 75px; text-align: center; }
 .icon-remove { border-radius: 50%; line-height: 1; }
-.password-field { display: flex; gap: 6px; }
-.password-field input { flex: 1; min-width: 0; }
+.password-field { display: block; position: relative; }
+.password-field input { width: 100%; padding-right: 54px; }
+.password-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; display: grid; place-items: center; padding: 8px; border: 0; background: transparent; color: #405e66; }
+.password-toggle:hover { background: #edf4f1; color: #075f55; }
+.password-toggle:focus-visible { outline: 3px solid #087f72; outline-offset: -3px; }
+.password-toggle svg { width: 23px; height: 23px; }
+.password-toggle .eye-slash { display: none; }
+.password-toggle.is-visible .eye-slash { display: block; }
 .history-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
 .history-filters label { flex: 1 1 145px; }
 .history-row > div:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .build-info { font-size: 12px; color: var(--muted); }
+.login { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(min-content, 1fr) auto; gap: 24px; }
+.login-build { margin-top: 22px; color: #526b72; line-height: 1.5; }
+.login-footer { width: 100%; display: flex; align-items: center; justify-content: center; color: #405d65; font-size: clamp(9px, 2.4vw, 12px); line-height: 1.5; white-space: nowrap; }
+.login-footer a { color: #075f55; text-decoration: underline; text-underline-offset: 2px; }
+.login-footer a:hover { color: #064e47; }
+.login-footer a:focus-visible { outline: 3px solid #087f72; outline-offset: 3px; border-radius: 2px; }
+.credit-divider { padding: 0 8px; }
+@media (max-width: 420px) { .login { padding: 18px 12px; } .credit-divider { padding: 0 4px; } }
 @media (max-width: 1050px) {
  .billing-split { grid-template-columns: 1fr; }
  .billing-split .bill-panel, .billing-split .catalogue-panel { grid-column: 1; }

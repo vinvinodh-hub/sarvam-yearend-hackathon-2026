@@ -1,6 +1,8 @@
 import { chromium } from "playwright-core";
 import { temporaryStore } from "./temporary.mjs";
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const packageInfo = createRequire(import.meta.url)("../package.json");
 const db = await temporaryStore();
 process.env.DATABASE_URL = db.url;
 process.env.APP_ENV = "development";
@@ -26,21 +28,45 @@ try {
       200,
     );
   await page.goto(base);
-  const expectedBuild = process.env.RENDER_GIT_COMMIT?.slice(0,12) || process.env.GITHUB_SHA?.slice(0,12) || 'local development';
   const buildMetadata = (await (await page.request.get(base+'/api/v1/health')).json());
-  assert.equal(buildMetadata.build,expectedBuild);
-  assert.equal(buildMetadata.version,'0.1.0');
-  assert.equal(await page.getByText('Built by ZVERZE SOLUTIONS PVT. LTD.').count(),1);
-  assert.ok((await page.locator('.build-info').innerText()).includes('0.1.0'));
-  assert.ok((await page.locator('.build-info').innerText()).includes(expectedBuild));
+  assert.equal(buildMetadata.build,packageInfo.build);
+  assert.ok(Number.isSafeInteger(buildMetadata.build) && buildMetadata.build > 0);
+  assert.equal(buildMetadata.version,packageInfo.version);
+  assert.ok((await page.locator('.build-info').innerText()).includes('Version '+packageInfo.version+' · Build '+packageInfo.build));
+  assert.equal(await page.locator('.login .panel .login-footer').count(),0);
+  assert.equal(await page.locator('.login > .login-footer').count(),1);
+  assert.equal(await page.getByText('Local synthetic demonstration accounts', {exact:false}).count(),0);
+  assert.equal(await page.locator('.login-footer a').count(),2);
+  assert.equal(await page.locator('.login-footer a').first().getAttribute('href'),'https://www.zverzesolutions.com/');
+  assert.equal(await page.locator('.login-footer a').last().getAttribute('href'),'https://www.sarvam.ai/');
+  assert.ok((await page.locator('.login-footer').textContent()).includes(' | '));
+  const buttonBox=await page.locator('#login button.primary').boundingBox();
+  const versionBox=await page.locator('.login-build').boundingBox();
+  assert.ok(versionBox.y > buttonBox.y + buttonBox.height + 12);
+  const passwordInput=page.locator('[name=password]');
+  const passwordToggle=page.locator('[data-action=toggle-password]');
+  const inputBox=await passwordInput.boundingBox(), toggleBox=await passwordToggle.boundingBox();
+  assert.ok(toggleBox.x > inputBox.x + inputBox.width - 55 && toggleBox.x + toggleBox.width <= inputBox.x + inputBox.width);
+  assert.ok(Number.parseFloat(await passwordInput.evaluate(el=>getComputedStyle(el).paddingRight)) >= 50);
+  await page.setViewportSize({width:360,height:700});
+  const mobilePanel=await page.locator('.login .panel').boundingBox();
+  assert.ok((await page.locator('.login-footer').boundingBox()).y >= mobilePanel.y + mobilePanel.height);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true);
+  await page.setViewportSize({width:1280,height:800});
   await page.fill("[name=password]", "pilot-owner-demo");
   await page.getByRole('button',{name:'Show password'}).click();
   assert.equal(await page.locator('[name=password]').getAttribute('type'),'text');
+  assert.equal(await passwordToggle.getAttribute('aria-pressed'),'true');
   await page.getByRole('button',{name:'Hide password'}).click();
   assert.equal(await page.locator('[name=password]').getAttribute('type'),'password');
+  await passwordToggle.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await passwordInput.getAttribute('type'),'text');
+  await page.keyboard.press('Space');
+  assert.equal(await passwordInput.getAttribute('type'),'password');
   await page.click("#login button.primary");
   await page.locator('.sidefoot').waitFor();
-  assert.ok((await page.locator('.sidefoot').innerText()).includes(expectedBuild));
+  assert.ok((await page.locator('.sidefoot').innerText()).includes('Build '+packageInfo.build));
   assert.ok((await page.locator('.side .brand').innerText()).includes('Sri Pilot Electricals'));
   let nextIntent={intent:'prepare_sale',items:[{sku:'LED-9W-A',quantity:'2'},{sku:'WIRE-1.5-A',quantity:'5'}],payment:'upi'};
   await page.route('**/api/v1/assistant/interpret',route=>route.fulfill({json:nextIntent}));
@@ -187,7 +213,7 @@ try {
   await db.tx(async () => {
     for (let n=1;n<=105;n++) {
       const id='history-'+String(n).padStart(3,'0');
-      await db.run('INSERT INTO sales(id,receipt,actor,payment,total,lines,created) VALUES(?,?,?,?,?,?,?)',id,'SP-HIST-'+n,'owner','cash',100,JSON.stringify([{sku:'SYN-'+n,name:'Synthetic fixture',unit:'piece',quantity:1000,price:100,total:100}]),'2026-12-29T00:00:00.000Z');
+      await db.run('INSERT INTO sales(id,receipt,actor,payment,total,lines,created) VALUES(?,?,?,?,?,?,?)',id,'SP-HIST-'+n,'owner','cash',100,JSON.stringify([{sku:'SYN-'+n,name:'Synthetic fixture',unit:'piece',quantity:1000,price:100,total:100}]),'2090-12-29T00:00:00.000Z');
     }
   });
   await page.click('aside [data-page="bill-history"]');
