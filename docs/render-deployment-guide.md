@@ -1,5 +1,9 @@
 # Render deployment guide
 
+## Pending procurement release · 29 Dec 2026
+
+The procurement confirmation change is on `feature/multilingual-app-support`. It has not been merged or deployed. After green CI and PR review, merge without squash and deploy the resulting `main` commit to the existing Singapore service; confirm the exact commit is live and run read-only health and access checks. Authenticated receipt confirmation changes stock and must use only authorized synthetic test data. The deployment status below describes the previously verified main release.
+
 ## Current main pilot · 29 Dec 2026
 
 PR #3 merged application code at `a3e3a40a7340e6b332d03b5987938aa1a2073097`. PR #4 merged documentation-only changes at `ff57975d7161875302a6e9d3ef1393ba1a86f35b`, the verified release baseline before this documentation update; [Actions run 52505476189](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52505476189) succeeded. Render reported the latest deployment `dep-dcpp3r2vcj2c73cblhpg` **live** on `ff57975` in the existing Singapore service, still tracking `main` with auto-deploy off. The application source and version 0.1.0 / build 36 remain from PR #3.

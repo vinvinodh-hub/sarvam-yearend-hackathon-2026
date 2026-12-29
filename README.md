@@ -1,5 +1,9 @@
 # Shop Pilot AI
 
+## Procurement confirmation work · 29 Dec 2026
+
+On `feature/multilingual-app-support`, purchase orders now explain draft, owner approval and marking ordered after supplier placement. Receiving requires an ordered PO and valid accepted goods before review; its confirmation control states that inventory will update. Synthetic browser coverage exercises invoice upload and the full PO-to-receipt flow. Local `npm run check` passed. `npm test` and `npm run test:browser` were blocked during isolated PostgreSQL startup by System V shared-memory exhaustion. This change is not yet merged or deployed. The main release below is historical evidence.
+
 ## Multilingual work in progress · local feature branch
 
 `feature/multilingual-app-support` adds an accessible persisted selector for the 11 documented shared Saaras/Bulbul/105B languages and propagates the chosen code to mocked Saaras, Bulbul and intent requests. The [capability matrix and phased plan](docs/multilingual-plan.md) separates provider documentation from app acceptance. Existing English and partial Tamil UI remain; the other nine UI languages currently fall back to English until reviewed translations and catalogue aliases are supplied. Spoken confirmation is unavailable for those nine until its text is translated. No live provider calls or deployment were made for this work. The release status below remains historical for the deployed `main` build.

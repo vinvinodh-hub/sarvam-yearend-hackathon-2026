@@ -1,5 +1,9 @@
 # Shop Pilot AI test results
 
+## Procurement confirmation · 29 Dec 2026 · local feature branch
+
+On `feature/multilingual-app-support`, `npm run check` passed and `git diff --check` passed. `npm test` ended with 2 passed and 21 failed because embedded PostgreSQL initialization reported `could not create shared memory segment: No space left on device`; tests requiring PostgreSQL did not execute. `npm run test:browser` failed at the same database initialization step before Chrome launched. The new synthetic browser scenario covers draft PO, approval, ordered transition, invoice upload without stock movement, invalid and valid accepted quantities, review, confirmation, and refreshed inventory/PO. Its result remains unverified pending CI. No hosted test or live Sarvam call was made for this change.
+
 ## Multilingual work in progress · local feature branch
 
 `feature/multilingual-app-support` adds an accessible persisted selector for the 11 documented shared Saaras/Bulbul/105B languages and propagates the chosen code to mocked Saaras, Bulbul and intent requests. The [capability matrix and phased plan](multilingual-plan.md) separates provider documentation from app acceptance. Existing English and partial Tamil UI remain; the other nine UI languages currently fall back to English until reviewed translations and catalogue aliases are supplied. Spoken confirmation is unavailable for those nine until its text is translated. No live provider calls or deployment were made for this work. The release status below remains historical for the deployed `main` build.

@@ -202,6 +202,39 @@ try {
     await page.waitForSelector('aside .active[data-page="' + name + '"]');
     console.log(name, await page.locator("main h1").innerText());
   }
+  const stockBeforeReceipt = (await db.product('LED-9W-A')).stock;
+  await page.click('aside [data-page="orders"]');
+  await page.click('[data-action="new-po"]');
+  assert.match(await page.locator('#po-form').innerText(), /owner must approve.*mark it ordered/i);
+  await page.selectOption('#supplier', {label:'Bright Electricals'});
+  await page.fill('[data-po-qty="LED-9W-A"]', '3');
+  await page.click('#po-form button.primary');
+  await page.getByText('Purchase order draft saved.').waitFor();
+  const orderCard = page.locator('.panel').filter({has:page.locator('[data-action="approve"]')}).first();
+  await orderCard.locator('[data-action="approve"]').click();
+  await page.getByText('Order approved. Mark ordered only after placing it with supplier.').waitFor();
+  await page.locator('[data-action="mark"]').first().click();
+  await page.getByText('Order marked as ordered.').waitFor();
+  await page.locator('[data-action="receive-po"]').first().click();
+  assert.equal(await page.locator('[data-action="review-receipt"]').isDisabled(), true);
+  assert.match(await page.locator('main').innerText(), /Uploading an invoice alone does not update inventory/);
+  await page.locator('#invoice-file').setInputFiles({name:'synthetic-invoice.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n% synthetic browser invoice\n%%EOF\n')});
+  await page.getByText(/Invoice saved\. Inventory is unchanged/).waitFor();
+  assert.equal((await db.product('LED-9W-A')).stock, stockBeforeReceipt);
+  assert.equal(await page.locator('[data-action="review-receipt"]').isDisabled(), true);
+  await page.fill('#invoice-number', 'SYN-BROWSER-001');
+  await page.fill('[data-receive="LED-9W-A"]', '0.5');
+  assert.equal(await page.locator('[data-action="review-receipt"]').isDisabled(), true);
+  await page.fill('[data-receive="LED-9W-A"]', '2');
+  assert.equal(await page.locator('[data-action="review-receipt"]').isDisabled(), false);
+  await page.click('[data-action="review-receipt"]');
+  await page.getByRole('heading',{name:'Review accepted goods'}).waitFor();
+  assert.equal((await db.product('LED-9W-A')).stock, stockBeforeReceipt);
+  await page.getByRole('button',{name:'Confirm receipt and update inventory'}).click();
+  await page.getByText(/Goods receipt confirmed\. Inventory and PO refreshed/).waitFor();
+  assert.equal((await db.product('LED-9W-A')).stock, stockBeforeReceipt + 2000);
+  assert.match(await page.locator('main').innerText(), /partially received/i);
+  await page.click('aside [data-page="billing"]');
   for (const [sku, q] of [
     ["LED-9W-A", "2"],
     ["WIRE-1.5-A", "5"],
@@ -211,7 +244,7 @@ try {
     await page.fill('[data-cart="' + sku + '"]', q);
   }
   await page.click("[data-action=payment][data-value=upi]");
-  assert.equal((await db.product('LED-9W-A')).stock,8000);
+  assert.equal((await db.product('LED-9W-A')).stock,stockBeforeReceipt + 2000);
   assert.equal((await db.listSales()).length,0);
   await page.click("[data-action=sale-review]");
   await page.click("[data-action=confirm]");

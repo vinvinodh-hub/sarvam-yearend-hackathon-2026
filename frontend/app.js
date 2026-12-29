@@ -733,7 +733,7 @@ function orders() {
   return (
     title(
       "Orders",
-      "Create supplier orders and track outstanding quantities.",
+      "Save a draft, have the owner approve it, then mark it ordered after placing it with the supplier.",
       button("+ New order", "new-po", "primary"),
     ) +
     '<div class="split"><div class="stack">' +
@@ -901,9 +901,9 @@ function receiving() {
   return (
     title(
       "Receiving",
-      "Review supplier invoices and confirm physical goods received.",
+      "Select an ordered PO, enter physically accepted quantities, then review and confirm the receipt.",
     ) +
-    '<div class="split"><div class="panel stack"><h2>Supplier invoice</h2><div class="upload"><label>Upload authorized PDF, PNG or JPEG<input id="invoice-file" type="file" accept=".pdf,.png,.jpg,.jpeg"></label><p class="note">Synthetic or explicitly authorized documents only. Files are processed by Sarvam Document AI if configured.</p></div>' +
+    '<div class="split"><div class="panel stack"><h2>Supplier invoice</h2><div class="upload"><label>Upload authorized PDF, PNG or JPEG<input id="invoice-file" type="file" accept=".pdf,.png,.jpg,.jpeg"></label><p class="note">Synthetic or explicitly authorized documents only. Files are processed by Sarvam Document AI if configured. Uploading an invoice alone does not update inventory.</p></div>' +
     (state.invoices.length
       ? '<label>Saved invoices<select id="saved-invoice"><option value="">Choose saved invoice</option>' +
         state.invoices
@@ -974,9 +974,22 @@ function receiving() {
           .join("")
       : empty("Select an ordered PO first.")) +
     '<button class="primary wide" data-action="review-receipt" ' +
-    (o ? "" : "disabled") +
+    (receiptReady(o) ? "" : "disabled") +
     '>Review goods receipt</button><p class="note">Enter physically accepted quantities only. Invoice quantities alone do not increase stock.</p></div></div>'
   );
+}
+function receiptReady(order) {
+  if (!order || !["ordered", "partially_received"].includes(order.status)) return false;
+  let accepted = false;
+  for (const line of order.lines) {
+    const value = String(state.received.get(line.sku) ?? "0");
+    if (!/^\d{1,5}(?:\.\d{1,3})?$/.test(value)) return false;
+    const quantity = Number(value);
+    if (line.unit === "piece" && !Number.isInteger(quantity)) return false;
+    if (quantity * 1000 > line.ordered - line.received) return false;
+    if (quantity > 0) accepted = true;
+  }
+  return accepted;
 }
 function receipt() {
   const r = state.receipt;
@@ -1052,7 +1065,7 @@ function modalHTML() {
       button(
         m.type === "sale"
           ? "Confirm & generate receipt"
-          : "Confirm accepted goods",
+          : "Confirm receipt and update inventory",
         "confirm",
         "primary wide",
       );
@@ -1101,7 +1114,7 @@ function modalHTML() {
       (p) => p.supplier === state.selectedSupplier,
     );
     inner =
-      '<h2>New purchase order</h2><p class="sub">Select supplier and desired quantities. This only creates a draft.</p><form id="po-form" class="stack"><label>Supplier<select id="supplier"><option value="">Select supplier</option>' +
+      '<h2>New purchase order</h2><p class="sub">Save a draft. The owner must approve it, then mark it ordered after placing it with the supplier. Inventory changes only after a reviewed receipt is confirmed.</p><form id="po-form" class="stack"><label>Supplier<select id="supplier"><option value="">Select supplier</option>' +
       [...new Set(state.products.map((p) => p.supplier))]
         .map(
           (s) =>
@@ -1521,7 +1534,7 @@ app.addEventListener("click", (e) => {
           state.invoice = null;
           state.invoiceNumber = "";
           state.notice =
-            "Goods receipt committed. PO status: " +
+            "Goods receipt confirmed. Inventory and PO refreshed. PO status: " +
             result.status.replaceAll("_", " ");
         } else state.notice = "Stock count updated.";
         state.error = false;
@@ -1552,6 +1565,8 @@ app.addEventListener("click", (e) => {
         state.error = false;
         break;
       case "review-receipt": {
+        const order = state.orders.find((o) => o.id === state.po);
+        if (!receiptReady(order)) throw Error("Select an ordered PO and enter at least one valid accepted quantity before review.");
         const items = [...state.received]
           .filter(([, q]) => Number(q) > 0)
           .map(([sku, quantity]) => ({ sku, quantity }));
@@ -1636,7 +1651,11 @@ app.addEventListener("input", (e) => {
     );
     document.querySelector("[data-action=sale-review]").disabled = !cartReady();
   }
-  if (x.dataset.receive) state.received.set(x.dataset.receive, x.value);
+  if (x.dataset.receive) {
+    state.received.set(x.dataset.receive, x.value);
+    const order = state.orders.find((o) => o.id === state.po);
+    document.querySelector('[data-action="review-receipt"]').disabled = !receiptReady(order);
+  }
   if (x.dataset.poQty) state.poCart.set(x.dataset.poQty, x.value);
   if (x.id === "invoice-number") state.invoiceNumber = x.value;
 });
@@ -1688,7 +1707,7 @@ app.addEventListener("change", (e) => {
       });
       state.invoiceNumber = undefined;
       state.invoices = await api("/invoices");
-      state.notice = "Invoice saved. Review extraction status and quantities.";
+      state.notice = "Invoice saved. Inventory is unchanged; review extraction and enter physically accepted quantities.";
       state.error = false;
     });
 });

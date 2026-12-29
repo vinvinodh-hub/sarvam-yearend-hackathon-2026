@@ -1,5 +1,13 @@
 # Shop Pilot AI checklist
 
+## Procurement confirmation gate · 29 Dec 2026
+
+- [x] Clarify draft, owner approval, supplier ordering and reviewed receipt confirmation in the UI.
+- [x] Require an ordered PO and valid accepted quantity for receipt review; add synthetic browser regression coverage.
+- [x] Local `npm run check` passed.
+- [ ] Run PostgreSQL-backed tests successfully in CI (local embedded PostgreSQL blocked by shared-memory exhaustion).
+- [ ] Review PR, merge without squash, deploy existing Singapore pilot and verify hosted behavior.
+
 ## Multilingual work in progress · local feature branch
 
 `feature/multilingual-app-support` adds an accessible persisted selector for the 11 documented shared Saaras/Bulbul/105B languages and propagates the chosen code to mocked Saaras, Bulbul and intent requests. The [capability matrix and phased plan](docs/multilingual-plan.md) separates provider documentation from app acceptance. Existing English and partial Tamil UI remain; the other nine UI languages currently fall back to English until reviewed translations and catalogue aliases are supplied. Spoken confirmation is unavailable for those nine until its text is translated. No live provider calls or deployment were made for this work. The release status below remains historical for the deployed `main` build.

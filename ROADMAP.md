@@ -1,5 +1,9 @@
 # Shop Pilot AI roadmap
 
+## Current feature work · 29 Dec 2026
+
+Procurement confirmation is implemented on `feature/multilingual-app-support`, with explicit PO steps, receipt readiness, stock-changing confirmation and synthetic browser coverage. Local syntax checks passed; PostgreSQL-backed tests are blocked by local shared-memory exhaustion. Next: green CI and PR review, merge without squash, deploy the merge commit to the existing Singapore pilot, then verify it. No hosted procurement flow or live provider call has been verified for this change.
+
 ## Multilingual work in progress · local feature branch
 
 `feature/multilingual-app-support` adds an accessible persisted selector for the 11 documented shared Saaras/Bulbul/105B languages and propagates the chosen code to mocked Saaras, Bulbul and intent requests. The [capability matrix and phased plan](docs/multilingual-plan.md) separates provider documentation from app acceptance. Existing English and partial Tamil UI remain; the other nine UI languages currently fall back to English until reviewed translations and catalogue aliases are supplied. Spoken confirmation is unavailable for those nine until its text is translated. No live provider calls or deployment were made for this work. The release status below remains historical for the deployed `main` build.
