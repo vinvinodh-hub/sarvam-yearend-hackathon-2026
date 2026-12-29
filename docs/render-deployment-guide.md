@@ -2,7 +2,7 @@
 
 ## Pending procurement release · 29 Dec 2026
 
-The procurement confirmation change is on `feature/multilingual-app-support` in PR #5. Push and PR CI passed on `743ddf6`; review is pending. It has not been merged. The user manually deployed feature commit `9e94d60` as `dep-dcpv16eq1p3s73ccdjhg`; Render reports it live and read-only health returns version 0.1.0 / build 36. Build 47 is prepared for the next commit and is not live. After review, merge without squash and deploy the resulting `main` commit to the existing Singapore service; confirm the exact commit is live and run read-only health and access checks. Authenticated receipt confirmation changes stock and must use only authorized synthetic test data. The deployment status below describes the previously verified main release.
+The procurement confirmation change is on `feature/multilingual-app-support` in PR #5. Push and PR CI passed on `743ddf6`; review is pending. It has not been merged. The user manually deployed feature commit `9e94d60` as `dep-dcpv16eq1p3s73ccdjhg`; Render reports it live and read-only health returns version 0.1.0 / build 36. Build 47 is committed at `1e19646` and passed push and PR CI; it is not live. After review, merge without squash and deploy the resulting `main` commit to the existing Singapore service; confirm the exact commit is live and run read-only health and access checks. Authenticated receipt confirmation changes stock and must use only authorized synthetic test data. The deployment status below describes the previously verified main release.
 
 ## Historical main pilot · earlier 29 Dec 2026
 

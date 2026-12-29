@@ -7,7 +7,8 @@
 - [x] Local `npm run check` passed.
 - [x] PostgreSQL-backed push and PR CI passed on `743ddf6` in PR #5; local embedded PostgreSQL remained blocked by shared-memory exhaustion.
 - [x] User manually deployed feature commit `9e94d60`; Render reports it live. Read-only health returned build 36.
-- [ ] Verify build 47 in CI, review PR, merge without squash, deploy merged `main` and verify hosted behavior.
+- [x] Build 47 passed push and PR CI on `1e19646`.
+- [ ] Review PR, merge without squash, deploy merged `main` and verify hosted behavior.
 
 ## Multilingual work in progress · local feature branch
 
