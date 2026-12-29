@@ -1,8 +1,8 @@
 # Render deployment guide
 
-## Pending procurement release · 29 Dec 2026
+## Current procurement feature deployment · 29 Dec 2026
 
-The procurement confirmation change is on `feature/multilingual-app-support` in PR #5. Push and PR CI passed on `743ddf6`; review is pending. It has not been merged. The user manually deployed feature commit `9e94d60` as `dep-dcpv16eq1p3s73ccdjhg`; Render reports it live and read-only health returns version 0.1.0 / build 36. Build 47 is committed at `1e19646` and passed push and PR CI; it is not live. After review, merge without squash and deploy the resulting `main` commit to the existing Singapore service; confirm the exact commit is live and run read-only health and access checks. Authenticated receipt confirmation changes stock and must use only authorized synthetic test data. The deployment status below describes the previously verified main release.
+[PR #5](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/5) from `feature/multilingual-app-support` to `main` remains open and unmerged. Push CI [52579438165](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52579438165) and PR CI [52579443321](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52579443321) passed on `e14d7df`. Render reports manual deployment `dep-dcpvasks728c73dd4ebg` **live** on that feature commit in the existing Singapore service; read-only health reports version 0.1.0 / build 47. This is not the final deployment from merged `main`. After review, merge without squash and deploy the resulting `main` commit to the same service, then verify its exact live commit and health. No hosted procurement transaction or live provider call was made. The main release below is historical.
 
 ## Historical main pilot · earlier 29 Dec 2026
 

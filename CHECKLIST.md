@@ -5,10 +5,14 @@
 - [x] Clarify draft, owner approval, supplier ordering and reviewed receipt confirmation in the UI.
 - [x] Require an ordered PO and valid accepted quantity for receipt review; add synthetic browser regression coverage.
 - [x] Local `npm run check` passed.
-- [x] PostgreSQL-backed push and PR CI passed on `743ddf6` in PR #5; local embedded PostgreSQL remained blocked by shared-memory exhaustion.
-- [x] User manually deployed feature commit `9e94d60`; Render reports it live. Read-only health returned build 36.
-- [x] Build 47 passed push and PR CI on `1e19646`.
+- [x] Push CI `52579438165` and PR CI `52579443321` passed on `e14d7df`; local full suites remained blocked by embedded PostgreSQL shared-memory exhaustion.
+- [x] Render reports feature deployment `dep-dcpvasks728c73dd4ebg` live on `e14d7df`; read-only health returned build 47.
+- [x] PR #5 targets `main` and remains open and unmerged.
 - [ ] Review PR, merge without squash, deploy merged `main` and verify hosted behavior.
+
+### Historical feature deployment
+
+The earlier manual feature deployment `dep-dcpv16eq1p3s73ccdjhg` ran `9e94d60` with build 36; Render now marks it deactivated. Build 47 was stamped in source commit `1e19646`.
 
 ## Multilingual work in progress · local feature branch
 
