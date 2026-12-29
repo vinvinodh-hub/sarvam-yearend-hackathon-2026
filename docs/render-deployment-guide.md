@@ -2,7 +2,7 @@
 
 ## Pending procurement release · 29 Dec 2026
 
-The procurement confirmation change is on `feature/multilingual-app-support`. It has not been merged or deployed. After green CI and PR review, merge without squash and deploy the resulting `main` commit to the existing Singapore service; confirm the exact commit is live and run read-only health and access checks. Authenticated receipt confirmation changes stock and must use only authorized synthetic test data. The deployment status below describes the previously verified main release.
+The procurement confirmation change is on `feature/multilingual-app-support` in PR #5. Push and PR CI passed on `743ddf6`; review is pending. It has not been merged or deployed. After review, merge without squash and deploy the resulting `main` commit to the existing Singapore service; confirm the exact commit is live and run read-only health and access checks. Authenticated receipt confirmation changes stock and must use only authorized synthetic test data. The deployment status below describes the previously verified main release.
 
 ## Current main pilot · 29 Dec 2026
 

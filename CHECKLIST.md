@@ -5,7 +5,7 @@
 - [x] Clarify draft, owner approval, supplier ordering and reviewed receipt confirmation in the UI.
 - [x] Require an ordered PO and valid accepted quantity for receipt review; add synthetic browser regression coverage.
 - [x] Local `npm run check` passed.
-- [ ] Run PostgreSQL-backed tests successfully in CI (local embedded PostgreSQL blocked by shared-memory exhaustion).
+- [x] PostgreSQL-backed push and PR CI passed on `743ddf6` in PR #5; local embedded PostgreSQL remained blocked by shared-memory exhaustion.
 - [ ] Review PR, merge without squash, deploy existing Singapore pilot and verify hosted behavior.
 
 ## Multilingual work in progress · local feature branch

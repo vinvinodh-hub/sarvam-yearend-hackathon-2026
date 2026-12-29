@@ -2,7 +2,7 @@
 
 ## Current feature work · 29 Dec 2026
 
-Procurement confirmation is implemented on `feature/multilingual-app-support`, with explicit PO steps, receipt readiness, stock-changing confirmation and synthetic browser coverage. Local syntax checks passed; PostgreSQL-backed tests are blocked by local shared-memory exhaustion. Next: green CI and PR review, merge without squash, deploy the merge commit to the existing Singapore pilot, then verify it. No hosted procurement flow or live provider call has been verified for this change.
+Procurement confirmation is implemented on `feature/multilingual-app-support`, with explicit PO steps, receipt readiness, stock-changing confirmation and synthetic browser coverage. Local syntax checks passed; PostgreSQL-backed tests were blocked by local shared-memory exhaustion. Push and PR CI passed on `743ddf6` in [PR #5](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/5). Next: PR review, merge without squash, deploy the merge commit to the existing Singapore pilot, then verify it. No hosted procurement flow or live provider call has been verified for this change.
 
 ## Multilingual work in progress · local feature branch
 

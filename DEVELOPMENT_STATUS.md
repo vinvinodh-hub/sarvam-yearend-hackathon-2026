@@ -2,7 +2,7 @@
 
 ## Current feature work · 29 Dec 2026
 
-`feature/multilingual-app-support` includes procurement confirmation UI and browser regression work. Owner approval and ordered status remain distinct; invoice upload alone leaves stock unchanged; a selected ordered PO and accepted quantities are required for receipt review and explicit confirmation. Local `npm run check` passed. `npm test` reported 2 passed, 21 failed because embedded PostgreSQL could not allocate System V shared memory; `npm run test:browser` failed at the same startup step. CI, PR, merge and deployment for this change remain pending.
+`feature/multilingual-app-support` includes procurement confirmation UI and browser regression work. Owner approval and ordered status remain distinct; invoice upload alone leaves stock unchanged; a selected ordered PO and accepted quantities are required for receipt review and explicit confirmation. Local `npm run check` passed. `npm test` reported 2 passed, 21 failed because embedded PostgreSQL could not allocate System V shared memory; `npm run test:browser` failed at the same startup step. [PR #5](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/5) is open, and push and PR CI passed on `743ddf6`. Review, merge and deployment remain pending.
 
 ## Multilingual work in progress · local feature branch
 

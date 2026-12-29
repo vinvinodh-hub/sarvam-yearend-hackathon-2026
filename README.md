@@ -2,7 +2,7 @@
 
 ## Procurement confirmation work · 29 Dec 2026
 
-On `feature/multilingual-app-support`, purchase orders now explain draft, owner approval and marking ordered after supplier placement. Receiving requires an ordered PO and valid accepted goods before review; its confirmation control states that inventory will update. Synthetic browser coverage exercises invoice upload and the full PO-to-receipt flow. Local `npm run check` passed. `npm test` and `npm run test:browser` were blocked during isolated PostgreSQL startup by System V shared-memory exhaustion. This change is not yet merged or deployed. The main release below is historical evidence.
+On `feature/multilingual-app-support`, purchase orders now explain draft, owner approval and marking ordered after supplier placement. Receiving requires an ordered PO and valid accepted goods before review; its confirmation control states that inventory will update. Synthetic browser coverage exercises invoice upload and the full PO-to-receipt flow. Local `npm run check` passed; local PostgreSQL-backed tests were blocked by System V shared-memory exhaustion. [PR #5](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/5) is open. Push and PR CI passed on `743ddf6`, including isolated PostgreSQL browser tests. Review, merge and deployment are pending. The main release below is historical evidence.
 
 ## Multilingual work in progress · local feature branch
 
