@@ -31,6 +31,9 @@
 .login-footer a:hover { color: #064e47; }
 .login-footer a:focus-visible { outline: 3px solid #087f72; outline-offset: 3px; border-radius: 2px; }
 .credit-divider { padding: 0 8px; }
+.language-select { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.language-select select { max-width: 190px; min-height: 40px; }
+.language-select select:focus-visible { outline: 3px solid #087f72; outline-offset: 2px; }
 @media (max-width: 420px) { .login { padding: 18px 12px; } .credit-divider { padding: 0 4px; } }
 @media (max-width: 1050px) {
  .billing-split { grid-template-columns: 1fr; }

@@ -1,6 +1,14 @@
 # Shop Pilot AI roadmap
 
-## Current main release · 29 Dec 2026
+## Current feature work · 29 Dec 2026
+
+Procurement confirmation is implemented on `feature/multilingual-app-support`, with explicit PO steps, receipt readiness, stock-changing confirmation and synthetic browser coverage. [PR #5](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/5) targets `main` and remains open and unmerged. Push CI [52579438165](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52579438165) and PR CI [52579443321](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52579443321) passed on `e14d7df`; local full tests were blocked by embedded PostgreSQL shared-memory exhaustion. Render reports feature deployment `dep-dcpvasks728c73dd4ebg` live on `e14d7df`, and read-only health reports build 47. Next: PR review, merge without squash, deploy the merged `main` commit and verify it. No hosted procurement transaction or live provider call has been verified for this change.
+
+## Multilingual work in progress · local feature branch
+
+`feature/multilingual-app-support` adds an accessible persisted selector for the 11 documented shared Saaras/Bulbul/105B languages and propagates the chosen code to mocked Saaras, Bulbul and intent requests. The [capability matrix and phased plan](docs/multilingual-plan.md) separates provider documentation from app acceptance. Existing English and partial Tamil UI remain; the other nine UI languages currently fall back to English until reviewed translations and catalogue aliases are supplied. Spoken confirmation is unavailable for those nine until its text is translated. No live provider calls were made for this work; the later manual feature deployment is recorded above. The release status below remains historical for the deployed `main` build.
+
+## Historical main release · earlier 29 Dec 2026
 
 [PR #3](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/3) merged the application changes at `a3e3a40a7340e6b332d03b5987938aa1a2073097`. [PR #4](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/4) changed documentation only; its merge commit `ff57975d7161875302a6e9d3ef1393ba1a86f35b` was the verified release baseline before this documentation update. [GitHub Actions run 52505476189](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52505476189) succeeded on `ff57975`. The application source and version 0.1.0 / numeric build 36 remain from the PR #3 release.
 

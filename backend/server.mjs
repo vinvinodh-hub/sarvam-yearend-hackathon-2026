@@ -327,7 +327,7 @@ export async function handler(req, res) {
     if (route === "/assistant/interpret" && m === "POST") {
       limit("ai:" + actor, 15);
       const b = await json(req);
-      return reply(await ai.interpret(b.text, store, actor));
+      return reply(await ai.interpret(b.text, store, actor, b.language || "en-IN"));
     }
     if (route === "/voice/speak" && m === "POST") {
       limit("ai:" + actor, 15);

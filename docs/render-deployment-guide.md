@@ -1,6 +1,10 @@
 # Render deployment guide
 
-## Current main pilot · 29 Dec 2026
+## Current procurement feature deployment · 29 Dec 2026
+
+[PR #5](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/5) from `feature/multilingual-app-support` to `main` remains open and unmerged. Push CI [52579438165](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52579438165) and PR CI [52579443321](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52579443321) passed on `e14d7df`. Render reports manual deployment `dep-dcpvasks728c73dd4ebg` **live** on that feature commit in the existing Singapore service; read-only health reports version 0.1.0 / build 47. This is not the final deployment from merged `main`. After review, merge without squash and deploy the resulting `main` commit to the same service, then verify its exact live commit and health. No hosted procurement transaction or live provider call was made. The main release below is historical.
+
+## Historical main pilot · earlier 29 Dec 2026
 
 PR #3 merged application code at `a3e3a40a7340e6b332d03b5987938aa1a2073097`. PR #4 merged documentation-only changes at `ff57975d7161875302a6e9d3ef1393ba1a86f35b`, the verified release baseline before this documentation update; [Actions run 52505476189](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52505476189) succeeded. Render reported the latest deployment `dep-dcpp3r2vcj2c73cblhpg` **live** on `ff57975` in the existing Singapore service, still tracking `main` with auto-deploy off. The application source and version 0.1.0 / build 36 remain from PR #3.
 
