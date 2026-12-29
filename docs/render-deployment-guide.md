@@ -1,8 +1,11 @@
 # Render deployment guide
 
-## Current procurement feature deployment · 29 Dec 2026
 
-[PR #5](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/pull/5) from `feature/multilingual-app-support` to `main` remains open and unmerged. Push CI [52579438165](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52579438165) and PR CI [52579443321](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52579443321) passed on `e14d7df`. Render reports manual deployment `dep-dcpvasks728c73dd4ebg` **live** on that feature commit in the existing Singapore service; read-only health reports version 0.1.0 / build 47. This is not the final deployment from merged `main`. After review, merge without squash and deploy the resulting `main` commit to the same service, then verify its exact live commit and health. No hosted procurement transaction or live provider call was made. The main release below is historical.
+## Current main deployment · 30 Dec 2026
+
+PR #5 merged from `feature/multilingual-app-support` into `main` with merge commit `4912fb587d6d7944939a57cd1db4c5039b1f5851`. GitHub Actions passed on the merge commit (run [52583286834](https://github.com/vinvinodh-hub/sarvam-yearend-hackathon-2026/actions/runs/52583286834)). Render reports deployment `dep-dcpvpc08v5cc73fddoug` **live** on that exact commit in the existing Singapore web service. Version 0.1.0 / build 47. Render automatic deploy is disabled; this deployment was manually triggered. The service uses `/api/v1/ready` as its health-check path. A direct endpoint response was not independently retrieved in this verification.
+
+No live Sarvam call or authenticated hosted procurement transaction is claimed. The provider and browser CI coverage uses synthetic data and mocked provider responses where noted in [test results](test-results.md).
 
 ## Historical main pilot · earlier 29 Dec 2026
 
